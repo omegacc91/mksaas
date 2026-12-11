@@ -11,8 +11,17 @@ import { subscribe } from '@/newsletter';
 import { type User, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
+import { phoneNumber } from 'better-auth/plugins/phone-number';
 import { parse as parseCookies } from 'cookie';
 import type { Locale } from 'next-intl';
+// Imported from the concrete modules rather than the `@/lib/phone-auth` barrel:
+// `phone-auth/user-auth-service` imports `auth` back, so pulling the barrel here
+// would close an import cycle. None of these four import `auth`.
+import { phoneAuthConfig } from './phone-auth/config';
+import { isBusinessError } from './phone-auth/errors';
+import { getTempEmail, isValidPhoneNumber } from './phone-auth/phone';
+import { getClientIp } from './phone-auth/request-meta';
+import { persistAndSend, verifyCode } from './phone-auth/sms-code-service';
 import { getAllPricePlans } from './price-plan';
 import { getBaseUrl, getUrlWithLocaleInCallbackUrl } from './urls/urls';
 
@@ -133,6 +142,74 @@ export const auth = betterAuth({
       defaultBanExpiresIn: undefined,
       bannedUserMessage:
         'You have been banned from this application. Please contact support if you believe this is an error.',
+    }),
+    // https://www.better-auth.com/docs/plugins/phone-number
+    // Adds POST /api/auth/phone-number/send-otp, /phone-number/verify,
+    // /sign-in/phone-number, /phone-number/request-password-reset and
+    // /phone-number/reset-password. The plugin declares the `phoneNumber` and
+    // `phoneNumberVerified` user fields itself (unique / not client-writable), so
+    // they are deliberately not repeated in `user.additionalFields` above.
+    phoneNumber({
+      otpLength: phoneAuthConfig.codeLength,
+      expiresIn: phoneAuthConfig.expiresIn,
+      allowedAttempts: phoneAuthConfig.maxAttempts,
+      // Without this the plugin accepts any string, which would write junk into
+      // the unique `user.phone_number` column.
+      phoneNumberValidator: (value) => isValidPhoneNumber(value),
+      // The plugin generates the code and hands it over. Routing it through our
+      // service keeps the hashed `sms_code` row, the attempt limit and the single
+      // SMS provider in force for these endpoints too. Note the plugin applies
+      // its own limit (10 req/min on `/phone-number*`) — our stricter per-phone
+      // cooldown and hourly/daily quotas only run on `sendCode`, i.e. on
+      // POST /api/phone-auth/send-code.
+      sendOTP: async ({ phoneNumber: value, code }, ctx) => {
+        const headers = ctx?.request?.headers;
+        await persistAndSend({
+          phoneNumber: value,
+          code,
+          purpose: 'phone_sign_in',
+          ipAddress: headers ? getClientIp(headers) : null,
+          userAgent: headers?.get('user-agent') ?? null,
+        });
+      },
+      // The plugin only takes a boolean and raises its own INVALID_OTP, so the
+      // precise reason (expired / too many attempts / wrong code) is logged here
+      // and stays client-visible only on /api/phone-auth/*.
+      verifyOTP: async ({ phoneNumber: value, code }) => {
+        try {
+          await verifyCode({
+            phoneNumber: value,
+            code,
+            purpose: 'phone_sign_in',
+          });
+          return true;
+        } catch (error) {
+          if (isBusinessError(error)) {
+            console.warn(`[phone-auth] plugin OTP rejected: ${error.code}`);
+            return false;
+          }
+          throw error;
+        }
+      },
+      // `/phone-number/reset-password` verifies against the plugin's own
+      // `verification` row rather than calling `verifyOTP`, so this is delivery
+      // only; the matching `sms_code` row is reclaimed by `purgeExpiredCodes`.
+      sendPasswordResetOTP: async ({ phoneNumber: value, code }, ctx) => {
+        const headers = ctx?.request?.headers;
+        await persistAndSend({
+          phoneNumber: value,
+          code,
+          purpose: 'reset_password',
+          ipAddress: headers ? getClientIp(headers) : null,
+          userAgent: headers?.get('user-agent') ?? null,
+        });
+      },
+      // A verified number with no existing account becomes a password-less
+      // account. Reusing our own placeholder keeps the two registration paths
+      // from colliding on the NOT NULL UNIQUE `user.email`.
+      signUpOnVerification: {
+        getTempEmail,
+      },
     }),
   ],
   onAPIError: {

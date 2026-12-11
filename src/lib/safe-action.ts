@@ -1,6 +1,7 @@
 import { createSafeActionClient } from 'next-safe-action';
 import type { User } from './auth-types';
 import { isDemoWebsite } from './demo';
+import { isBusinessError } from './phone-auth/errors';
 import { getSession } from './server';
 
 // -----------------------------------------------------------------------------
@@ -8,6 +9,17 @@ import { getSession } from './server';
 // -----------------------------------------------------------------------------
 export const actionClient = createSafeActionClient({
   handleServerError: (e) => {
+    // Business failures keep their stable code so clients can branch on it
+    // instead of string-matching a message.
+    if (isBusinessError(e)) {
+      return {
+        success: false,
+        code: e.code,
+        error: e.message,
+        ...(e.details ? { details: e.details } : {}),
+      };
+    }
+
     if (e instanceof Error) {
       return {
         success: false,
