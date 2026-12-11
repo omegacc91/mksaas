@@ -19,7 +19,11 @@ import type { Locale } from 'next-intl';
 // would close an import cycle. None of these four import `auth`.
 import { phoneAuthConfig } from './phone-auth/config';
 import { isBusinessError } from './phone-auth/errors';
-import { getTempEmail, isValidPhoneNumber } from './phone-auth/phone';
+import {
+  getTempEmail,
+  isValidPhoneNumber,
+  normalizePhoneNumber,
+} from './phone-auth/phone';
 import { getClientIp } from './phone-auth/request-meta';
 import { persistAndSend, verifyCode } from './phone-auth/sms-code-service';
 import { getAllPricePlans } from './price-plan';
@@ -127,6 +131,22 @@ export const auth = betterAuth({
     // https://www.better-auth.com/docs/concepts/database#database-hooks
     user: {
       create: {
+        // The phoneNumber plugin writes `ctx.body.phoneNumber` verbatim into the
+        // user row, so a client posting "13600136000" would sit next to
+        // "+8613600136000" as a different account and defeat the unique index on
+        // user.phone_number. Normalizing here covers every creation path, the
+        // plugin's included, and is idempotent for already-E.164 values.
+        before: async (user) => {
+          const raw = (user as { phoneNumber?: unknown }).phoneNumber;
+          if (typeof raw !== 'string') {
+            return { data: user };
+          }
+          const normalized = normalizePhoneNumber(raw);
+          if (!normalized || normalized === raw) {
+            return { data: user };
+          }
+          return { data: { ...user, phoneNumber: normalized } };
+        },
         after: async (user) => {
           await onCreateUser(user);
         },
@@ -209,6 +229,9 @@ export const auth = betterAuth({
       // from colliding on the NOT NULL UNIQUE `user.email`.
       signUpOnVerification: {
         getTempEmail,
+        // Match the name our own register flow defaults to, instead of the
+        // plugin's default of echoing the raw request value back as the name.
+        getTempName: (value) => normalizePhoneNumber(value) ?? value,
       },
     }),
   ],

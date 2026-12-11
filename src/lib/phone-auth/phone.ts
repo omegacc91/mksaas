@@ -87,9 +87,15 @@ export function maskPhoneNumber(phoneNumber: string): string {
  * to occupy an email slot. `.invalid` is reserved by RFC 2606 and can never be
  * delivered to, which keeps Better Auth (and the newsletter hook) from treating
  * it as a real address.
+ *
+ * The input is normalized first because Better Auth's `phoneNumber` plugin calls
+ * this with the raw request value: without normalization `13600136000` and
+ * `+8613600136000` would derive two different placeholder emails for the same
+ * person, and the UNIQUE constraint on `user.email` could not stop the duplicate.
  */
 export function getTempEmail(phoneNumber: string): string {
-  const digits = phoneNumber.replace(/\D/g, '');
+  const normalized = normalizePhoneNumber(phoneNumber) ?? phoneNumber;
+  const digits = normalized.replace(/\D/g, '');
   return `${digits}@phone.invalid`;
 }
 
