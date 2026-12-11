@@ -15,6 +15,7 @@ export enum Routes {
   About = '/about',
   Contact = '/contact',
   Waitlist = '/waitlist',
+  Unsubscribe = '/unsubscribe',
   Changelog = '/changelog',
   Roadmap = '/roadmap',
   CookiePolicy = '/cookie',
