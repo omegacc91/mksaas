@@ -6,12 +6,14 @@ import { useTranslations } from 'next-intl';
 import { HeaderSection } from '../layout/header-section';
 
 export function NewsletterCard() {
+  // Hooks have to run on every render, so the feature flag is checked after
+  // them rather than in an early return above.
+  const t = useTranslations('Newsletter');
+
   // show nothing if newsletter is disabled
   if (!websiteConfig.newsletter.enable) {
     return null;
   }
-
-  const t = useTranslations('Newsletter');
 
   return (
     <div className="w-full p-16 rounded-lg bg-muted/50">

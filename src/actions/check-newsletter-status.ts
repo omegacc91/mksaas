@@ -21,11 +21,13 @@ export const checkNewsletterStatusAction = userActionClient
         subscribed,
       };
     } catch (error) {
+      // The provider throws when it cannot answer; report the failure rather
+      // than a false "not subscribed", and keep the reason server-side.
       console.error('check newsletter status error:', error);
       return {
         success: false,
         subscribed: false,
-        error: error instanceof Error ? error.message : 'Something went wrong',
+        error: 'Failed to check newsletter subscription status',
       };
     }
   });
