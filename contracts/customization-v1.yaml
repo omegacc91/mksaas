@@ -1,0 +1,424 @@
+apiVersion: customization/v1
+kind: CustomizationContract
+metadata:
+  name: wheat-straw-customization
+  version: v1
+  status: stable
+  description: >
+    Shared API contract for the wheat straw painting (麦秆画) customization
+    flow. Covers the product options a user can select, the customized order
+    placed by the user, and the admin order management operations.
+
+# ---------------------------------------------------------------------------
+# Authentication & authorization
+# ---------------------------------------------------------------------------
+auth:
+  type: server-action
+  description: >
+    All endpoints are exposed as Next.js server actions (no public HTTP
+    route). The action client resolves the current session user.
+  roles:
+    user: Authenticated customer; can read and create their own orders.
+    admin: Administrator; can read all orders and update status, shipping,
+      and admin notes.
+
+# ---------------------------------------------------------------------------
+# Reusable schemas
+# ---------------------------------------------------------------------------
+components:
+  ProductOption:
+    type: object
+    required: [id, category, name, nameZh, priceAdjustment, sortOrder, enabled]
+    properties:
+      id:
+        type: string
+        description: Unique option identifier.
+      category:
+        type: string
+        enum: [size, frame, mounting]
+        description: Option group the entry belongs to.
+      name:
+        type: string
+        description: English display name.
+      nameZh:
+        type: string
+        description: Chinese display name.
+      description:
+        type: string
+        nullable: true
+        description: English long description.
+      descriptionZh:
+        type: string
+        nullable: true
+        description: Chinese long description.
+      priceAdjustment:
+        type: integer
+        description: Price adjustment in cents, added on top of the base price.
+      sortOrder:
+        type: integer
+        description: Display order within its category.
+      enabled:
+        type: boolean
+        description: Whether the option is selectable by users.
+
+  SelectedOption:
+    type: object
+    nullable: true
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      nameZh:
+        type: string
+
+  WheatStrawOrder:
+    type: object
+    required:
+      [id, orderNumber, userId, status, generatedImageUrl, basePrice, totalPrice,
+       currency, recipientName, recipientPhone, shippingAddress, shippingCity,
+       shippingProvince, shippingCountry, createdAt]
+    properties:
+      id:
+        type: string
+      orderNumber:
+        type: string
+        description: Human-readable order number, e.g. WS1700000000ABCDEF.
+      userId:
+        type: string
+      status:
+        type: string
+        enum: [pending, paid, in_production, shipped, completed, cancelled]
+      originalImageUrl:
+        type: string
+        nullable: true
+      generatedImageUrl:
+        type: string
+      prompt:
+        type: string
+        nullable: true
+      sizeOption:
+        $ref: "#/components/SelectedOption"
+      frameOption:
+        $ref: "#/components/SelectedOption"
+      mountingOption:
+        $ref: "#/components/SelectedOption"
+      basePrice:
+        type: integer
+        description: Base price in cents.
+      totalPrice:
+        type: integer
+        description: Total price in cents after options and adjustments.
+      currency:
+        type: string
+        default: USD
+      recipientName:
+        type: string
+      recipientPhone:
+        type: string
+      shippingAddress:
+        type: string
+      shippingCity:
+        type: string
+      shippingProvince:
+        type: string
+      shippingPostalCode:
+        type: string
+        nullable: true
+      shippingCountry:
+        type: string
+        default: CN
+      shippingCompany:
+        type: string
+        nullable: true
+      trackingNumber:
+        type: string
+        nullable: true
+      customerNote:
+        type: string
+        nullable: true
+      adminNote:
+        type: string
+        nullable: true
+      createdAt:
+        type: string
+        format: date-time
+      paidAt:
+        type: string
+        format: date-time
+        nullable: true
+      inProductionAt:
+        type: string
+        format: date-time
+        nullable: true
+      shippedAt:
+        type: string
+        format: date-time
+        nullable: true
+      completedAt:
+        type: string
+        format: date-time
+        nullable: true
+      cancelledAt:
+        type: string
+        format: date-time
+        nullable: true
+
+# ---------------------------------------------------------------------------
+# Endpoints
+# ---------------------------------------------------------------------------
+endpoints:
+  # ---- Product options (user) ----
+  - name: getProductOptions
+    type: serverAction
+    role: user
+    description: Get all enabled product options grouped by category.
+    input:
+      type: object
+      properties: {}
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data:
+            type: object
+            properties:
+              size: { type: array, items: { $ref: "#/components/ProductOption" } }
+              frame: { type: array, items: { $ref: "#/components/ProductOption" } }
+              mounting: { type: array, items: { $ref: "#/components/ProductOption" } }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  - name: getProductOptionsByCategory
+    type: serverAction
+    role: user
+    description: Get enabled options for a single category.
+    input:
+      type: object
+      required: [category]
+      properties:
+        category: { type: string, enum: [size, frame, mounting] }
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data: { type: array, items: { $ref: "#/components/ProductOption" } }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  - name: getProductOptionById
+    type: serverAction
+    role: user
+    description: Get a single product option by id; null when not found.
+    input:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data:
+            oneOf:
+              - { $ref: "#/components/ProductOption" }
+              - { type: "null" }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  # ---- Orders (user) ----
+  - name: getUserWheatStrawOrders
+    type: serverAction
+    role: user
+    description: List the current user's customized orders, newest first.
+    input:
+      type: object
+      properties: {}
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data: { type: array, items: { $ref: "#/components/WheatStrawOrder" } }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  - name: getWheatStrawOrderDetail
+    type: serverAction
+    role: user
+    description: Get a single order detail owned by the current user.
+    input:
+      type: object
+      required: [orderId]
+      properties:
+        orderId: { type: string }
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data: { $ref: "#/components/WheatStrawOrder" }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string, enum: [Order not found, Failed to fetch order details] }
+
+  - name: createWheatStrawCheckout
+    type: serverAction
+    role: user
+    description: >
+      Create a customized pending order and a Stripe checkout session.
+      Returns the checkout URL to redirect the user to payment.
+    input:
+      type: object
+      required:
+        [imageUrl, sizeOptionId, frameOptionId, mountingOptionId, basePrice,
+         totalPrice, recipientName, recipientPhone, shippingAddress, shippingCity,
+         shippingProvince, shippingCountry]
+      properties:
+        imageUrl:
+          type: string
+          format: uri
+          description: Generated image URL to order.
+        originalImageUrl:
+          type: string
+          format: uri
+          optional: true
+        prompt:
+          type: string
+          optional: true
+        sizeOptionId: { type: string }
+        frameOptionId: { type: string }
+        mountingOptionId: { type: string }
+        basePrice: { type: number, exclusiveMinimum: 0 }
+        totalPrice: { type: number, exclusiveMinimum: 0 }
+        recipientName: { type: string, minLength: 2 }
+        recipientPhone: { type: string, minLength: 10 }
+        shippingAddress: { type: string, minLength: 10 }
+        shippingCity: { type: string, minLength: 2 }
+        shippingProvince: { type: string, minLength: 2 }
+        shippingPostalCode: { type: string, optional: true }
+        shippingCountry: { type: string, default: CN }
+        customerNote: { type: string, optional: true }
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data:
+            type: object
+            properties:
+              url: { type: string, format: uri }
+              id: { type: string, description: Stripe checkout session id }
+              orderId: { type: string }
+              orderNumber: { type: string }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  # ---- Order management (admin) ----
+  - name: getAllWheatStrawOrders
+    type: serverAction
+    role: admin
+    description: List all orders, optionally filtered by status, with user info.
+    input:
+      type: object
+      properties:
+        status:
+          type: string
+          optional: true
+          description: Filter status; 'all' or omitted returns every order.
+    response:
+      success:
+        type: object
+        properties:
+          success: { type: boolean, const: true }
+          data:
+            type: array
+            items:
+              allOf:
+                - { $ref: "#/components/WheatStrawOrder" }
+                - type: object
+                  properties:
+                    userName: { type: string, nullable: true }
+                    userEmail: { type: string, nullable: true }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  - name: updateOrderStatus
+    type: serverAction
+    role: admin
+    description: Update an order status; related timestamp is set automatically.
+    input:
+      type: object
+      required: [orderId, status]
+      properties:
+        orderId: { type: string }
+        status:
+          type: string
+          enum: [pending, paid, in_production, shipped, completed, cancelled]
+    response:
+      success: { type: object, properties: { success: { type: boolean, const: true } } }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  - name: updateShippingInfo
+    type: serverAction
+    role: admin
+    description: Update carrier and tracking number for an order.
+    input:
+      type: object
+      required: [orderId, shippingCompany, trackingNumber]
+      properties:
+        orderId: { type: string }
+        shippingCompany: { type: string, minLength: 1 }
+        trackingNumber: { type: string, minLength: 1 }
+    response:
+      success: { type: object, properties: { success: { type: boolean, const: true } } }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
+
+  - name: updateAdminNote
+    type: serverAction
+    role: admin
+    description: Update the internal admin note for an order.
+    input:
+      type: object
+      required: [orderId, adminNote]
+      properties:
+        orderId: { type: string }
+        adminNote: { type: string }
+    response:
+      success: { type: object, properties: { success: { type: boolean, const: true } } }
+      failure:
+        type: object
+        properties:
+          success: { type: boolean, const: false }
+          error: { type: string }
