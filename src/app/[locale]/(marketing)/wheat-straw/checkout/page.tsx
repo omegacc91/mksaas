@@ -1,14 +1,38 @@
 'use client';
 
-import { getProductOptions, type ProductOptionsByCategory } from '@/actions/get-product-options';
+import {
+  type ProductOptionsByCategory,
+  getProductOptions,
+} from '@/actions/get-product-options';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { useLocaleRouter } from '@/i18n/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, CheckCircle2, CreditCard, Lock, ShieldCheck, Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CreditCard,
+  Loader2,
+  Lock,
+  ShieldCheck,
+} from 'lucide-react';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -17,8 +41,13 @@ import { z } from 'zod';
 
 const paymentSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
-  cardNumber: z.string().min(15, 'Card number is too short').max(19, 'Card number is too long'),
-  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/, 'Invalid date (MM/YY)'),
+  cardNumber: z
+    .string()
+    .min(15, 'Card number is too short')
+    .max(19, 'Card number is too long'),
+  expiryDate: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/, 'Invalid date (MM/YY)'),
   cvc: z.string().min(3, 'CVC is too short').max(4, 'CVC is too long'),
   cardName: z.string().min(2, 'Name is required'),
 });
@@ -29,12 +58,13 @@ export default function CheckoutPage() {
   const router = useLocaleRouter();
   const params = useParams();
   const locale = (params.locale as string) || 'en';
-  
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderData, setOrderData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [productOptions, setProductOptions] = useState<ProductOptionsByCategory | null>(null);
+  const [productOptions, setProductOptions] =
+    useState<ProductOptionsByCategory | null>(null);
 
   const form = useForm<PaymentFormData>({
     resolver: zodResolver(paymentSchema),
@@ -72,12 +102,12 @@ export default function CheckoutPage() {
 
   const onSubmit = async (data: PaymentFormData) => {
     setIsProcessing(true);
-    
+
     // Simulate API call
     setTimeout(() => {
       setIsProcessing(false);
       setIsSuccess(true);
-      
+
       // Clear session storage on success
       sessionStorage.removeItem('wheatStrawOrderData');
       sessionStorage.removeItem('wheatStrawImage');
@@ -86,13 +116,19 @@ export default function CheckoutPage() {
     }, 2000);
   };
 
-  const getOptionName = (category: keyof ProductOptionsByCategory, id: string) => {
+  const getOptionName = (
+    category: keyof ProductOptionsByCategory,
+    id: string
+  ) => {
     if (!productOptions) return id;
     const option = productOptions[category].find((o: any) => o.id === id);
     return option ? (locale === 'zh' ? option.nameZh : option.name) : id;
   };
 
-  const getOptionPrice = (category: keyof ProductOptionsByCategory, id: string) => {
+  const getOptionPrice = (
+    category: keyof ProductOptionsByCategory,
+    id: string
+  ) => {
     if (!productOptions) return 0;
     const option = productOptions[category].find((o: any) => o.id === id);
     return option ? option.priceAdjustment : 0;
@@ -115,21 +151,21 @@ export default function CheckoutPage() {
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
                 <CheckCircle2 className="w-10 h-10 text-green-600" />
               </div>
-              
+
               <div className="space-y-2">
                 <h2 className="text-2xl font-bold text-green-800">
                   {locale === 'zh' ? '支付成功！' : 'Payment Successful!'}
                 </h2>
                 <p className="text-muted-foreground">
-                  {locale === 'zh' 
-                    ? '感谢您的购买。您的麦秆画定制订单已确认。' 
+                  {locale === 'zh'
+                    ? '感谢您的购买。您的麦秆画定制订单已确认。'
                     : 'Thank you for your purchase. Your custom wheat straw painting order has been confirmed.'}
                 </p>
               </div>
 
               <div className="w-full pt-4">
-                <Button 
-                  className="w-full" 
+                <Button
+                  className="w-full"
                   onClick={() => router.push('/wheat-straw')}
                 >
                   {locale === 'zh' ? '创建新作品' : 'Create Another'}
@@ -160,24 +196,28 @@ export default function CheckoutPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>{locale === 'zh' ? '订单摘要' : 'Order Summary'}</CardTitle>
+              <CardTitle>
+                {locale === 'zh' ? '订单摘要' : 'Order Summary'}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
                 <div className="flex gap-4">
                   <div className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 bg-muted">
                     {orderData.imageUrl && (
-                      <Image 
-                        src={orderData.imageUrl} 
-                        alt="Preview" 
-                        fill 
-                        className="object-cover" 
+                      <Image
+                        src={orderData.imageUrl}
+                        alt="Preview"
+                        fill
+                        className="object-cover"
                       />
                     )}
                   </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg">
-                      {locale === 'zh' ? '定制麦秆画' : 'Custom Wheat Straw Painting'}
+                      {locale === 'zh'
+                        ? '定制麦秆画'
+                        : 'Custom Wheat Straw Painting'}
                     </h3>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {orderData.prompt}
@@ -189,17 +229,23 @@ export default function CheckoutPage() {
 
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">{locale === 'zh' ? '基础价格' : 'Base Price'}</span>
+                    <span className="text-muted-foreground">
+                      {locale === 'zh' ? '基础价格' : 'Base Price'}
+                    </span>
                     <span>${(orderData.basePrice / 100).toFixed(2)}</span>
                   </div>
-                  
+
                   {orderData.sizeOptionId && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">
-                        {locale === 'zh' ? '尺寸' : 'Size'}: {getOptionName('size', orderData.sizeOptionId)}
+                        {locale === 'zh' ? '尺寸' : 'Size'}:{' '}
+                        {getOptionName('size', orderData.sizeOptionId)}
                       </span>
                       <span>
-                        +${(getOptionPrice('size', orderData.sizeOptionId) / 100).toFixed(2)}
+                        +$
+                        {(
+                          getOptionPrice('size', orderData.sizeOptionId) / 100
+                        ).toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -207,10 +253,14 @@ export default function CheckoutPage() {
                   {orderData.frameOptionId && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">
-                        {locale === 'zh' ? '边框' : 'Frame'}: {getOptionName('frame', orderData.frameOptionId)}
+                        {locale === 'zh' ? '边框' : 'Frame'}:{' '}
+                        {getOptionName('frame', orderData.frameOptionId)}
                       </span>
                       <span>
-                        +${(getOptionPrice('frame', orderData.frameOptionId) / 100).toFixed(2)}
+                        +$
+                        {(
+                          getOptionPrice('frame', orderData.frameOptionId) / 100
+                        ).toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -218,10 +268,17 @@ export default function CheckoutPage() {
                   {orderData.mountingOptionId && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">
-                        {locale === 'zh' ? '装裱' : 'Mounting'}: {getOptionName('mounting', orderData.mountingOptionId)}
+                        {locale === 'zh' ? '装裱' : 'Mounting'}:{' '}
+                        {getOptionName('mounting', orderData.mountingOptionId)}
                       </span>
                       <span>
-                        +${(getOptionPrice('mounting', orderData.mountingOptionId) / 100).toFixed(2)}
+                        +$
+                        {(
+                          getOptionPrice(
+                            'mounting',
+                            orderData.mountingOptionId
+                          ) / 100
+                        ).toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -239,7 +296,9 @@ export default function CheckoutPage() {
 
           <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="w-4 h-4" />
-            {locale === 'zh' ? '安全支付，SSL加密保障' : 'Secure payment embedded with SSL encryption'}
+            {locale === 'zh'
+              ? '安全支付，SSL加密保障'
+              : 'Secure payment embedded with SSL encryption'}
           </div>
         </div>
 
@@ -247,20 +306,29 @@ export default function CheckoutPage() {
         <div>
           <Card>
             <CardHeader>
-              <CardTitle>{locale === 'zh' ? '支付详情' : 'Payment Details'}</CardTitle>
+              <CardTitle>
+                {locale === 'zh' ? '支付详情' : 'Payment Details'}
+              </CardTitle>
               <CardDescription>
-                {locale === 'zh' ? '输入您的银行卡信息完成支付' : 'Enter your card details to complete purchase'}
+                {locale === 'zh'
+                  ? '输入您的银行卡信息完成支付'
+                  : 'Enter your card details to complete purchase'}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-5"
+                >
                   <FormField
                     control={form.control}
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{locale === 'zh' ? '电子邮箱' : 'Email'}</FormLabel>
+                        <FormLabel>
+                          {locale === 'zh' ? '电子邮箱' : 'Email'}
+                        </FormLabel>
                         <FormControl>
                           <Input placeholder="you@example.com" {...field} />
                         </FormControl>
@@ -274,7 +342,9 @@ export default function CheckoutPage() {
                     name="cardName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{locale === 'zh' ? '持卡人姓名' : 'Name on Card'}</FormLabel>
+                        <FormLabel>
+                          {locale === 'zh' ? '持卡人姓名' : 'Name on Card'}
+                        </FormLabel>
                         <FormControl>
                           <Input placeholder="John Doe" {...field} />
                         </FormControl>
@@ -288,11 +358,17 @@ export default function CheckoutPage() {
                     name="cardNumber"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{locale === 'zh' ? '卡号' : 'Card Number'}</FormLabel>
+                        <FormLabel>
+                          {locale === 'zh' ? '卡号' : 'Card Number'}
+                        </FormLabel>
                         <FormControl>
                           <div className="relative">
-                             <CreditCard className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input className="pl-9" placeholder="4242 4242 4242 4242" {...field} />
+                            <CreditCard className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                              className="pl-9"
+                              placeholder="4242 4242 4242 4242"
+                              {...field}
+                            />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -306,7 +382,9 @@ export default function CheckoutPage() {
                       name="expiryDate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{locale === 'zh' ? '有效期' : 'Expiry Date'}</FormLabel>
+                          <FormLabel>
+                            {locale === 'zh' ? '有效期' : 'Expiry Date'}
+                          </FormLabel>
                           <FormControl>
                             <Input placeholder="MM/YY" {...field} />
                           </FormControl>
@@ -324,7 +402,13 @@ export default function CheckoutPage() {
                           <FormControl>
                             <div className="relative">
                               <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                              <Input className="pl-9" placeholder="123" type="password" maxLength={4} {...field} />
+                              <Input
+                                className="pl-9"
+                                placeholder="123"
+                                type="password"
+                                maxLength={4}
+                                {...field}
+                              />
                             </div>
                           </FormControl>
                           <FormMessage />
@@ -333,7 +417,12 @@ export default function CheckoutPage() {
                     />
                   </div>
 
-                  <Button type="submit" className="w-full mt-4" size="lg" disabled={isProcessing}>
+                  <Button
+                    type="submit"
+                    className="w-full mt-4"
+                    size="lg"
+                    disabled={isProcessing}
+                  >
                     {isProcessing ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -341,7 +430,9 @@ export default function CheckoutPage() {
                       </>
                     ) : (
                       <>
-                        {locale === 'zh' ? `支付 $${(orderData?.totalPrice / 100).toFixed(2)}` : `Pay $${(orderData?.totalPrice / 100).toFixed(2)}`}
+                        {locale === 'zh'
+                          ? `支付 $${(orderData?.totalPrice / 100).toFixed(2)}`
+                          : `Pay $${(orderData?.totalPrice / 100).toFixed(2)}`}
                       </>
                     )}
                   </Button>
@@ -349,8 +440,8 @@ export default function CheckoutPage() {
               </Form>
             </CardContent>
             <CardFooter className="bg-muted/50 text-xs text-muted-foreground text-center px-6 py-4 rounded-b-lg">
-              {locale === 'zh' 
-                ? '这是一个模拟支付演示。不会发生真实扣款。' 
+              {locale === 'zh'
+                ? '这是一个模拟支付演示。不会发生真实扣款。'
                 : 'This is a simulated payment for demonstration purposes. No real charge will be made.'}
             </CardFooter>
           </Card>

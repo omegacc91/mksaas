@@ -1,10 +1,20 @@
 'use client';
 
 import { getWheatStrawOrderDetail } from '@/actions/get-wheat-straw-orders';
-import { updateOrderStatus, updateShippingInfo, updateAdminNote } from '@/actions/update-wheat-straw-order';
+import {
+  updateAdminNote,
+  updateOrderStatus,
+  updateShippingInfo,
+} from '@/actions/update-wheat-straw-order';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -16,7 +26,14 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Download, Loader2, MapPin, Package, Save } from 'lucide-react';
+import {
+  ArrowLeft,
+  Download,
+  Loader2,
+  MapPin,
+  Package,
+  Save,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -44,11 +61,11 @@ export default function AdminOrderDetailPage() {
   const router = useRouter();
   const locale = (params.locale as string) || 'en';
   const orderId = params.orderId as string;
-  
+
   const [order, setOrder] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  
+
   const [status, setStatus] = useState('');
   const [shippingCompany, setShippingCompany] = useState('');
   const [trackingNumber, setTrackingNumber] = useState('');
@@ -80,7 +97,10 @@ export default function AdminOrderDetailPage() {
   const handleSaveStatus = async () => {
     setIsSaving(true);
     try {
-      const result = await updateOrderStatus({ orderId, status: status as any });
+      const result = await updateOrderStatus({
+        orderId,
+        status: status as any,
+      });
       if (result?.data?.success) {
         alert(locale === 'zh' ? '状态已更新' : 'Status updated');
         await loadOrder();
@@ -97,15 +117,25 @@ export default function AdminOrderDetailPage() {
 
   const handleSaveShipping = async () => {
     if (!shippingCompany || !trackingNumber) {
-      alert(locale === 'zh' ? '请填写所有运输信息' : 'Please fill in all shipping information');
+      alert(
+        locale === 'zh'
+          ? '请填写所有运输信息'
+          : 'Please fill in all shipping information'
+      );
       return;
     }
 
     setIsSaving(true);
     try {
-      const result = await updateShippingInfo({ orderId, shippingCompany, trackingNumber });
+      const result = await updateShippingInfo({
+        orderId,
+        shippingCompany,
+        trackingNumber,
+      });
       if (result?.data?.success) {
-        alert(locale === 'zh' ? '运输信息已更新' : 'Shipping information updated');
+        alert(
+          locale === 'zh' ? '运输信息已更新' : 'Shipping information updated'
+        );
         await loadOrder();
       } else {
         alert(locale === 'zh' ? '更新失败' : 'Update failed');
@@ -171,9 +201,19 @@ export default function AdminOrderDetailPage() {
             </h1>
             <p className="text-muted-foreground">{order.orderNumber}</p>
           </div>
-          <Badge className={`${getStatusColor(order.status)} text-sm px-3 py-1`}>
-            {locale === 'zh' 
-              ? ({ paid: '已支付', in_production: '制作中', shipped: '已发货', completed: '已完成', cancelled: '已取消' } as any)[order.status]
+          <Badge
+            className={`${getStatusColor(order.status)} text-sm px-3 py-1`}
+          >
+            {locale === 'zh'
+              ? (
+                  {
+                    paid: '已支付',
+                    in_production: '制作中',
+                    shipped: '已发货',
+                    completed: '已完成',
+                    cancelled: '已取消',
+                  } as any
+                )[order.status]
               : order.status}
           </Badge>
         </div>
@@ -198,9 +238,16 @@ export default function AdminOrderDetailPage() {
                   />
                 </div>
                 <Button variant="outline" className="w-full mt-4" asChild>
-                  <a href={order.generatedImageUrl} download target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={order.generatedImageUrl}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Download className="w-4 h-4 mr-2" />
-                    {locale === 'zh' ? '下载高清图片' : 'Download High-Res Image'}
+                    {locale === 'zh'
+                      ? '下载高清图片'
+                      : 'Download High-Res Image'}
                   </a>
                 </Button>
               </CardContent>
@@ -223,17 +270,26 @@ export default function AdminOrderDetailPage() {
                   <p className="text-sm">{order.recipientPhone}</p>
                 </div>
                 <div>
-                  <Label>{locale === 'zh' ? '配送地址' : 'Shipping Address'}</Label>
+                  <Label>
+                    {locale === 'zh' ? '配送地址' : 'Shipping Address'}
+                  </Label>
                   <div className="text-sm space-y-1 text-muted-foreground">
                     <p>{order.shippingAddress}</p>
-                    <p>{order.shippingCity}, {order.shippingProvince} {order.shippingPostalCode}</p>
+                    <p>
+                      {order.shippingCity}, {order.shippingProvince}{' '}
+                      {order.shippingPostalCode}
+                    </p>
                     <p>{order.shippingCountry}</p>
                   </div>
                 </div>
                 {order.customerNote && (
                   <div>
-                    <Label>{locale === 'zh' ? '客户备注' : 'Customer Note'}</Label>
-                    <p className="text-sm text-muted-foreground">{order.customerNote}</p>
+                    <Label>
+                      {locale === 'zh' ? '客户备注' : 'Customer Note'}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {order.customerNote}
+                    </p>
                   </div>
                 )}
               </CardContent>
@@ -251,7 +307,9 @@ export default function AdminOrderDetailPage() {
                   <div>
                     <Label>{locale === 'zh' ? '尺寸' : 'Size'}</Label>
                     <p className="text-sm">
-                      {locale === 'zh' ? order.sizeOption.nameZh : order.sizeOption.name}
+                      {locale === 'zh'
+                        ? order.sizeOption.nameZh
+                        : order.sizeOption.name}
                     </p>
                   </div>
                 )}
@@ -259,7 +317,9 @@ export default function AdminOrderDetailPage() {
                   <div>
                     <Label>{locale === 'zh' ? '边框' : 'Frame'}</Label>
                     <p className="text-sm">
-                      {locale === 'zh' ? order.frameOption.nameZh : order.frameOption.name}
+                      {locale === 'zh'
+                        ? order.frameOption.nameZh
+                        : order.frameOption.name}
                     </p>
                   </div>
                 )}
@@ -267,14 +327,20 @@ export default function AdminOrderDetailPage() {
                   <div>
                     <Label>{locale === 'zh' ? '装裱' : 'Mounting'}</Label>
                     <p className="text-sm">
-                      {locale === 'zh' ? order.mountingOption.nameZh : order.mountingOption.name}
+                      {locale === 'zh'
+                        ? order.mountingOption.nameZh
+                        : order.mountingOption.name}
                     </p>
                   </div>
                 )}
                 {order.prompt && (
                   <div>
-                    <Label>{locale === 'zh' ? '设计描述' : 'Design Description'}</Label>
-                    <p className="text-sm text-muted-foreground">{order.prompt}</p>
+                    <Label>
+                      {locale === 'zh' ? '设计描述' : 'Design Description'}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {order.prompt}
+                    </p>
                   </div>
                 )}
               </CardContent>
@@ -292,7 +358,9 @@ export default function AdminOrderDetailPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label>{locale === 'zh' ? '当前状态' : 'Current Status'}</Label>
+                  <Label>
+                    {locale === 'zh' ? '当前状态' : 'Current Status'}
+                  </Label>
                   <Select value={status} onValueChange={setStatus}>
                     <SelectTrigger>
                       <SelectValue />
@@ -316,8 +384,8 @@ export default function AdminOrderDetailPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button 
-                  onClick={handleSaveStatus} 
+                <Button
+                  onClick={handleSaveStatus}
                   disabled={isSaving || status === order.status}
                   className="w-full"
                 >
@@ -340,7 +408,9 @@ export default function AdminOrderDetailPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label>{locale === 'zh' ? '快递公司' : 'Shipping Company'}</Label>
+                  <Label>
+                    {locale === 'zh' ? '快递公司' : 'Shipping Company'}
+                  </Label>
                   <Input
                     value={shippingCompany}
                     onChange={(e) => setShippingCompany(e.target.value)}
@@ -348,15 +418,19 @@ export default function AdminOrderDetailPage() {
                   />
                 </div>
                 <div>
-                  <Label>{locale === 'zh' ? '运单号' : 'Tracking Number'}</Label>
+                  <Label>
+                    {locale === 'zh' ? '运单号' : 'Tracking Number'}
+                  </Label>
                   <Input
                     value={trackingNumber}
                     onChange={(e) => setTrackingNumber(e.target.value)}
-                    placeholder={locale === 'zh' ? '输入运单号' : 'Enter tracking number'}
+                    placeholder={
+                      locale === 'zh' ? '输入运单号' : 'Enter tracking number'
+                    }
                   />
                 </div>
-                <Button 
-                  onClick={handleSaveShipping} 
+                <Button
+                  onClick={handleSaveShipping}
                   disabled={isSaving}
                   className="w-full"
                 >
@@ -381,11 +455,13 @@ export default function AdminOrderDetailPage() {
                 <Textarea
                   value={adminNote}
                   onChange={(e) => setAdminNote(e.target.value)}
-                  placeholder={locale === 'zh' ? '添加内部备注...' : 'Add internal note...'}
+                  placeholder={
+                    locale === 'zh' ? '添加内部备注...' : 'Add internal note...'
+                  }
                   rows={4}
                 />
-                <Button 
-                  onClick={handleSaveNote} 
+                <Button
+                  onClick={handleSaveNote}
                   disabled={isSaving}
                   className="w-full"
                 >
@@ -409,7 +485,9 @@ export default function AdminOrderDetailPage() {
               <CardContent className="space-y-2 text-sm">
                 {order.createdAt && (
                   <div>
-                    <span className="font-medium">{locale === 'zh' ? '创建：' : 'Created: '}</span>
+                    <span className="font-medium">
+                      {locale === 'zh' ? '创建：' : 'Created: '}
+                    </span>
                     <span className="text-muted-foreground">
                       {new Date(order.createdAt).toLocaleString(locale)}
                     </span>
@@ -417,7 +495,9 @@ export default function AdminOrderDetailPage() {
                 )}
                 {order.paidAt && (
                   <div>
-                    <span className="font-medium">{locale === 'zh' ? '支付：' : 'Paid: '}</span>
+                    <span className="font-medium">
+                      {locale === 'zh' ? '支付：' : 'Paid: '}
+                    </span>
                     <span className="text-muted-foreground">
                       {new Date(order.paidAt).toLocaleString(locale)}
                     </span>
@@ -425,7 +505,9 @@ export default function AdminOrderDetailPage() {
                 )}
                 {order.inProductionAt && (
                   <div>
-                    <span className="font-medium">{locale === 'zh' ? '制作：' : 'In Production: '}</span>
+                    <span className="font-medium">
+                      {locale === 'zh' ? '制作：' : 'In Production: '}
+                    </span>
                     <span className="text-muted-foreground">
                       {new Date(order.inProductionAt).toLocaleString(locale)}
                     </span>
@@ -433,7 +515,9 @@ export default function AdminOrderDetailPage() {
                 )}
                 {order.shippedAt && (
                   <div>
-                    <span className="font-medium">{locale === 'zh' ? '发货：' : 'Shipped: '}</span>
+                    <span className="font-medium">
+                      {locale === 'zh' ? '发货：' : 'Shipped: '}
+                    </span>
                     <span className="text-muted-foreground">
                       {new Date(order.shippedAt).toLocaleString(locale)}
                     </span>
@@ -441,7 +525,9 @@ export default function AdminOrderDetailPage() {
                 )}
                 {order.completedAt && (
                   <div>
-                    <span className="font-medium">{locale === 'zh' ? '完成：' : 'Completed: '}</span>
+                    <span className="font-medium">
+                      {locale === 'zh' ? '完成：' : 'Completed: '}
+                    </span>
                     <span className="text-muted-foreground">
                       {new Date(order.completedAt).toLocaleString(locale)}
                     </span>
@@ -467,7 +553,9 @@ export default function AdminOrderDetailPage() {
                 <Separator />
                 <div className="flex justify-between font-bold">
                   <span>{locale === 'zh' ? '总计' : 'Total'}</span>
-                  <span>${(order.totalPrice / 100).toFixed(2)} {order.currency}</span>
+                  <span>
+                    ${(order.totalPrice / 100).toFixed(2)} {order.currency}
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -477,4 +565,3 @@ export default function AdminOrderDetailPage() {
     </div>
   );
 }
-

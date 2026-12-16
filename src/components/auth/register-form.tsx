@@ -146,13 +146,13 @@ export const RegisterForm = ({
         },
         onSuccess: (ctx) => {
           // sign up success, user information stored in ctx.data
-          console.log("register, success:", ctx.data);
-          
+          console.log('register, success:', ctx.data);
+
           // Since requireEmailVerification is set to false in auth.ts,
           // users should be automatically logged in after registration
           // Display success message and redirect
           setSuccess(t('success'));
-          
+
           // Redirect to callback URL after a short delay
           setTimeout(() => {
             window.location.href = callbackUrl;

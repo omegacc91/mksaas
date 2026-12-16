@@ -1,5 +1,6 @@
 export type ProviderKey = 'replicate' | 'openai' | 'fireworks' | 'fal';
 export type ModelMode = 'performance' | 'quality';
+export type ImageQuality = 'low' | 'medium' | 'high' | 'auto';
 
 export const PROVIDERS: Record<
   ProviderKey,
@@ -39,8 +40,7 @@ export const PROVIDERS: Record<
     color: 'from-blue-500 to-cyan-500',
     models: [
       // 'gpt-image-1', // added by Fox
-      'dall-e-2',
-      'dall-e-3',
+      'gpt-image-2',
     ],
   },
   // https://ai-sdk.dev/providers/ai-sdk-providers/fireworks#image-models
@@ -81,16 +81,21 @@ export const PROVIDERS: Record<
 export const MODEL_CONFIGS: Record<ModelMode, Record<ProviderKey, string>> = {
   performance: {
     replicate: 'black-forest-labs/flux-1.1-pro',
-    openai: 'dall-e-3',
+    openai: 'gpt-image-2',
     fireworks: 'accounts/fireworks/models/flux-1-schnell-fp8',
     fal: 'fal-ai/flux/dev',
   },
   quality: {
     replicate: 'stability-ai/stable-diffusion-3.5-large',
-    openai: 'dall-e-3',
+    openai: 'gpt-image-2',
     fireworks: 'accounts/fireworks/models/flux-1-dev-fp8',
     fal: 'fal-ai/flux-pro/v1.1-ultra',
   },
+};
+
+export const OPENAI_QUALITY_BY_MODE: Record<ModelMode, ImageQuality> = {
+  performance: 'low',
+  quality: 'medium',
 };
 
 export const PROVIDER_ORDER: ProviderKey[] = [

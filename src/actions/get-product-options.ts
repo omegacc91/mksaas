@@ -2,7 +2,7 @@
 
 import { getDb } from '@/db';
 import { productOption } from '@/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 export interface ProductOption {
   id: string;
@@ -86,7 +86,9 @@ export async function getProductOptionsByCategory(
 /**
  * Get a specific product option by ID
  */
-export async function getProductOptionById(id: string): Promise<ProductOption | null> {
+export async function getProductOptionById(
+  id: string
+): Promise<ProductOption | null> {
   try {
     const db = await getDb();
     const options = await db
@@ -101,4 +103,3 @@ export async function getProductOptionById(id: string): Promise<ProductOption | 
     return null;
   }
 }
-

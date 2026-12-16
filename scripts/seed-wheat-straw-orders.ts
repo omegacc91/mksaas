@@ -1,8 +1,8 @@
-import dotenv from 'dotenv';
 import { randomUUID } from 'crypto';
-import { getDb } from '../src/db/index.js';
-import { user, wheatStrawOrder, productOption } from '../src/db/schema.js';
+import dotenv from 'dotenv';
 import { eq } from 'drizzle-orm';
+import { getDb } from '../src/db/index.js';
+import { productOption, user, wheatStrawOrder } from '../src/db/schema.js';
 
 dotenv.config();
 
@@ -11,10 +11,15 @@ export default async function seedWheatStrawOrders() {
 
   try {
     // 获取第一个用户（如果没有用户，会报错）
-    const users = await db.select({ id: user.id, email: user.email }).from(user).limit(1);
-    
+    const users = await db
+      .select({ id: user.id, email: user.email })
+      .from(user)
+      .limit(1);
+
     if (users.length === 0) {
-      console.error('Error: No users found in database. Please create a user first.');
+      console.error(
+        'Error: No users found in database. Please create a user first.'
+      );
       process.exit(1);
     }
 
@@ -53,7 +58,9 @@ export default async function seedWheatStrawOrders() {
     // 生成订单号
     const generateOrderNumber = () => {
       const timestamp = Date.now();
-      const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+      const random = Math.floor(Math.random() * 1000)
+        .toString()
+        .padStart(3, '0');
       return `WS${timestamp}${random}`;
     };
 
@@ -136,4 +143,3 @@ export default async function seedWheatStrawOrders() {
 }
 
 seedWheatStrawOrders();
-

@@ -1,9 +1,9 @@
 'use client';
 
-// 导入必要的组件和库
-import { AnimatedGroup } from '@/components/tailark/motion/animated-group'; // 动画分组组件
 import { HeaderSection } from '@/components/layout/header-section'; // 头部区域组件
 import { BorderBeam } from '@/components/magicui/border-beam'; // 边框光束动画效果
+// 导入必要的组件和库
+import { AnimatedGroup } from '@/components/tailark/motion/animated-group'; // 动画分组组件
 import type { Variants } from 'motion/react'; // 动画变体类型
 import { motion } from 'motion/react'; // 动画库
 import { useTranslations } from 'next-intl'; // 国际化翻译钩子
@@ -32,18 +32,26 @@ const transitionVariants = {
   } as Variants,
 };
 
-
 const zodiacAnimals = [
-  { id: 'Summer Pond with Fish & Lotus', name: '夏塘鱼趣', image: "1.jpg", price: 69 },
-  { id: 'Straw Misty Blue', name: '寒梅迎春', image: "2.jpg", price: 66 },
-  { id: 'Ambitions Unfolding', name: '大展宏图', image: "33.jpg", price: 88 },
-  { id: 'Spring Blossoms & Two Birds', name: '春枝双雀', image: "55.jpg", price: 68 },
-  { id: 'Welcome Spring', name: '报春', image: "8.jpg", price: 59 }, 
-  { id: 'Flowers and Birds', name: '花鸟', image: "3.jpg", price: 79 },
-  { id: 'Pine and Crane', name: '松鹤', image: "4.jpg", price: 75 },
-  { id: 'Landscape', name: '山水', image: "5.jpg", price: 89 },
+  {
+    id: 'Summer Pond with Fish & Lotus',
+    name: '夏塘鱼趣',
+    image: '1.jpg',
+    price: 69,
+  },
+  { id: 'Straw Misty Blue', name: '寒梅迎春', image: '2.jpg', price: 66 },
+  { id: 'Ambitions Unfolding', name: '大展宏图', image: '33.jpg', price: 88 },
+  {
+    id: 'Spring Blossoms & Two Birds',
+    name: '春枝双雀',
+    image: '55.jpg',
+    price: 68,
+  },
+  { id: 'Welcome Spring', name: '报春', image: '8.jpg', price: 59 },
+  { id: 'Flowers and Birds', name: '花鸟', image: '3.jpg', price: 79 },
+  { id: 'Pine and Crane', name: '松鹤', image: '4.jpg', price: 75 },
+  { id: 'Landscape', name: '山水', image: '5.jpg', price: 89 },
 ];
-
 
 export default function ZodiacGallery() {
   // 初始化国际化翻译
@@ -53,8 +61,10 @@ export default function ZodiacGallery() {
 
   return (
     // 画廊主容器
-    <section id="zodiac-gallery" className="px-4 py-16 relative overflow-hidden bg-white dark:bg-card">
-
+    <section
+      id="zodiac-gallery"
+      className="px-4 py-16 relative overflow-hidden bg-white dark:bg-card"
+    >
       <div className="mx-auto max-w-7xl space-y-12">
         <HeaderSection
           title={t('title')}
@@ -87,7 +97,7 @@ export default function ZodiacGallery() {
               whileTap={{ scale: 0.98 }} // 鼠标点击时的缩放效果
             >
               {/* 为特定图片添加超链接 */}
-              {zodiac.image === "xiongzhen.jpg" ? (
+              {zodiac.image === 'xiongzhen.jpg' ? (
                 <Link href="/wheat-straw/brooch-detail" passHref>
                   <div className="relative h-full w-full overflow-hidden rounded-md shadow-md cursor-pointer">
                     <Image
@@ -99,7 +109,7 @@ export default function ZodiacGallery() {
                     />
                   </div>
                 </Link>
-              ) : zodiac.image === "erzhui.jpg" ? (
+              ) : zodiac.image === 'erzhui.jpg' ? (
                 <Link href="/wheat-straw/earrings-detail" passHref>
                   <div className="relative h-full w-full overflow-hidden rounded-md shadow-md cursor-pointer">
                     <Image
@@ -113,7 +123,7 @@ export default function ZodiacGallery() {
                 </Link>
               ) : (
                 // 其他图片保持原有功能
-                <div 
+                <div
                   className="relative h-full w-full overflow-hidden rounded-md shadow-md cursor-pointer"
                   onClick={() => setSelectedZodiac(zodiac.id)} // 点击事件：打开大图预览
                 >
@@ -131,11 +141,10 @@ export default function ZodiacGallery() {
                 <p className="text-base font-medium text-foreground">
                   {t(`zodiac.${zodiac.id}` as any)}
                 </p>
-                <p className="text-sm text-foreground/70">
-                  {zodiac.name}
-                </p>
+                <p className="text-sm text-foreground/70">{zodiac.name}</p>
                 <p className="text-lg font-bold text-red-600 mt-1">
-                  {t('currencySymbol')}{zodiac.price}
+                  {t('currencySymbol')}
+                  {zodiac.price}
                 </p>
               </div>
             </motion.div>
@@ -161,7 +170,7 @@ export default function ZodiacGallery() {
             >
               <div className="relative h-full w-full overflow-hidden rounded-2xl border-2 border-primary/50 shadow-2xl">
                 {/* 放大的生肖图片 */}
-              <Image
+                <Image
                   src={`/images/wheate-straw/${
                     zodiacAnimals.find((z) => z.id === selectedZodiac)?.image // 根据选中的ID查找对应图片
                   }`}

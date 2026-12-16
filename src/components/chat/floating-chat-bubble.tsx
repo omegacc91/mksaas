@@ -21,8 +21,8 @@ import {
 import { Response } from '@/components/ai-elements/response';
 import { Button } from '@/components/ui/button';
 import { useChat } from '@ai-sdk/react';
-import { AnimatePresence, motion } from 'motion/react';
 import { MessageCircle, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 
 export default function FloatingChatBubble() {
@@ -146,7 +146,9 @@ export default function FloatingChatBubble() {
                                     isStreaming={status === 'streaming'}
                                   >
                                     <ReasoningTrigger />
-                                    <ReasoningContent>{part.text}</ReasoningContent>
+                                    <ReasoningContent>
+                                      {part.text}
+                                    </ReasoningContent>
                                   </Reasoning>
                                 );
                               default:

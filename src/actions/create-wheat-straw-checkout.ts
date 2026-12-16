@@ -1,16 +1,16 @@
 'use server';
 
 import { getDb } from '@/db';
-import { wheatStrawOrder, payment as paymentTable } from '@/db/schema';
+import { payment as paymentTable, wheatStrawOrder } from '@/db/schema';
 import type { User } from '@/lib/auth-types';
 import { userActionClient } from '@/lib/safe-action';
 import { getUrlWithLocale } from '@/lib/urls/urls';
 import { Routes } from '@/routes';
-import Stripe from 'stripe';
-import { getLocale } from 'next-intl/server';
-import { z } from 'zod';
-import { nanoid } from 'nanoid';
 import { eq } from 'drizzle-orm';
+import { nanoid } from 'nanoid';
+import { getLocale } from 'next-intl/server';
+import Stripe from 'stripe';
+import { z } from 'zod';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-02-24.acacia',
@@ -94,9 +94,14 @@ export const createWheatStrawCheckoutAction = userActionClient
             price_data: {
               currency: 'usd',
               product_data: {
-                name: locale === 'zh' ? '定制麦秆画' : 'Custom Wheat Straw Painting',
-                description: parsedInput.prompt 
-                  ? (locale === 'zh' ? `设计：${parsedInput.prompt}` : `Design: ${parsedInput.prompt}`)
+                name:
+                  locale === 'zh'
+                    ? '定制麦秆画'
+                    : 'Custom Wheat Straw Painting',
+                description: parsedInput.prompt
+                  ? locale === 'zh'
+                    ? `设计：${parsedInput.prompt}`
+                    : `Design: ${parsedInput.prompt}`
                   : undefined,
                 images: [parsedInput.imageUrl],
               },
@@ -122,7 +127,7 @@ export const createWheatStrawCheckoutAction = userActionClient
       // Store session ID in order
       await db
         .update(wheatStrawOrder)
-        .set({ 
+        .set({
           sessionId: session.id,
           updatedAt: new Date(),
         })
@@ -141,8 +146,10 @@ export const createWheatStrawCheckoutAction = userActionClient
       console.error('Error creating wheat straw checkout:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create checkout session',
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Failed to create checkout session',
       };
     }
   });
-

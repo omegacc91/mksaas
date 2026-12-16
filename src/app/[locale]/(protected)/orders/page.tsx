@@ -1,11 +1,17 @@
 import { getUserWheatStrawOrders } from '@/actions/get-wheat-straw-orders';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Package, Eye } from 'lucide-react';
-import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Eye, Package } from 'lucide-react';
 import type { Locale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -31,9 +37,9 @@ export default async function OrdersPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Orders' });
-  
+
   const result = await getUserWheatStrawOrders();
-  
+
   if (!result?.data?.success || !result.data.data) {
     return (
       <div className="container mx-auto py-8">
@@ -62,11 +68,11 @@ export default async function OrdersPage({
             <CardContent className="py-12 text-center">
               <Package className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
               <h3 className="text-lg font-semibold mb-2">{t('noOrders')}</h3>
-              <p className="text-muted-foreground mb-4">{t('noOrdersDescription')}</p>
+              <p className="text-muted-foreground mb-4">
+                {t('noOrdersDescription')}
+              </p>
               <Button asChild>
-                <Link href="/wheat-straw">
-                  {t('createYourFirst')}
-                </Link>
+                <Link href="/wheat-straw">{t('createYourFirst')}</Link>
               </Button>
             </CardContent>
           </Card>
@@ -89,9 +95,13 @@ export default async function OrdersPage({
                     <div className="flex-1">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h3 className="font-semibold">{t('orderNumber')}: {order.orderNumber}</h3>
+                          <h3 className="font-semibold">
+                            {t('orderNumber')}: {order.orderNumber}
+                          </h3>
                           <p className="text-sm text-muted-foreground">
-                            {new Date(order.createdAt).toLocaleDateString(locale)}
+                            {new Date(order.createdAt).toLocaleDateString(
+                              locale
+                            )}
                           </p>
                         </div>
                         <Badge className={getStatusColor(order.status)}>
@@ -102,25 +112,37 @@ export default async function OrdersPage({
                       <div className="grid grid-cols-2 gap-2 text-sm mb-3">
                         {order.sizeOption && (
                           <div>
-                            <span className="text-muted-foreground">{t('size')}:</span>{' '}
-                            {locale === 'zh' ? order.sizeOption.nameZh : order.sizeOption.name}
+                            <span className="text-muted-foreground">
+                              {t('size')}:
+                            </span>{' '}
+                            {locale === 'zh'
+                              ? order.sizeOption.nameZh
+                              : order.sizeOption.name}
                           </div>
                         )}
                         {order.frameOption && (
                           <div>
-                            <span className="text-muted-foreground">{t('frame')}:</span>{' '}
-                            {locale === 'zh' ? order.frameOption.nameZh : order.frameOption.name}
+                            <span className="text-muted-foreground">
+                              {t('frame')}:
+                            </span>{' '}
+                            {locale === 'zh'
+                              ? order.frameOption.nameZh
+                              : order.frameOption.name}
                           </div>
                         )}
                         <div>
-                          <span className="text-muted-foreground">{t('total')}:</span>{' '}
+                          <span className="text-muted-foreground">
+                            {t('total')}:
+                          </span>{' '}
                           <span className="font-semibold">
                             ${(order.totalPrice / 100).toFixed(2)}
                           </span>
                         </div>
                         {order.trackingNumber && (
                           <div>
-                            <span className="text-muted-foreground">{t('tracking')}:</span>{' '}
+                            <span className="text-muted-foreground">
+                              {t('tracking')}:
+                            </span>{' '}
                             {order.trackingNumber}
                           </div>
                         )}
@@ -145,4 +167,3 @@ export default async function OrdersPage({
     </div>
   );
 }
-

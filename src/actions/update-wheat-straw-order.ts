@@ -8,7 +8,14 @@ import { z } from 'zod';
 
 const updateOrderStatusSchema = z.object({
   orderId: z.string(),
-  status: z.enum(['pending', 'paid', 'in_production', 'shipped', 'completed', 'cancelled']),
+  status: z.enum([
+    'pending',
+    'paid',
+    'in_production',
+    'shipped',
+    'completed',
+    'cancelled',
+  ]),
 });
 
 /**
@@ -21,7 +28,7 @@ export const updateOrderStatus = adminActionClient
 
     try {
       const db = await getDb();
-      
+
       const updateData: any = {
         status,
         updatedAt: new Date(),
@@ -80,7 +87,7 @@ export const updateShippingInfo = adminActionClient
 
     try {
       const db = await getDb();
-      
+
       await db
         .update(wheatStrawOrder)
         .set({
@@ -117,7 +124,7 @@ export const updateAdminNote = adminActionClient
 
     try {
       const db = await getDb();
-      
+
       await db
         .update(wheatStrawOrder)
         .set({
@@ -137,4 +144,3 @@ export const updateAdminNote = adminActionClient
       };
     }
   });
-

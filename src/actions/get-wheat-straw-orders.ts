@@ -1,10 +1,10 @@
 'use server';
 
 import { getDb } from '@/db';
-import { wheatStrawOrder, user, productOption } from '@/db/schema';
+import { productOption, user, wheatStrawOrder } from '@/db/schema';
 import type { User } from '@/lib/auth-types';
-import { userActionClient, adminActionClient } from '@/lib/safe-action';
-import { eq, desc, and } from 'drizzle-orm';
+import { adminActionClient, userActionClient } from '@/lib/safe-action';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
 export interface WheatStrawOrderWithDetails {
@@ -55,69 +55,91 @@ export interface WheatStrawOrderWithDetails {
 /**
  * Get wheat straw orders for the current user
  */
-export const getUserWheatStrawOrders = userActionClient.action(async ({ ctx }) => {
-  const currentUser = (ctx as { user: User }).user;
+export const getUserWheatStrawOrders = userActionClient.action(
+  async ({ ctx }) => {
+    const currentUser = (ctx as { user: User }).user;
 
-  try {
-    const db = await getDb();
-    const orders = await db
-      .select()
-      .from(wheatStrawOrder)
-      .where(eq(wheatStrawOrder.userId, currentUser.id))
-      .orderBy(desc(wheatStrawOrder.createdAt));
+    try {
+      const db = await getDb();
+      const orders = await db
+        .select()
+        .from(wheatStrawOrder)
+        .where(eq(wheatStrawOrder.userId, currentUser.id))
+        .orderBy(desc(wheatStrawOrder.createdAt));
 
-    // Fetch product options for each order
-    const ordersWithDetails: WheatStrawOrderWithDetails[] = [];
-    
-    for (const order of orders) {
-      const sizeOpt = order.sizeOptionId
-        ? await db.select().from(productOption).where(eq(productOption.id, order.sizeOptionId)).limit(1)
-        : [];
-      const frameOpt = order.frameOptionId
-        ? await db.select().from(productOption).where(eq(productOption.id, order.frameOptionId)).limit(1)
-        : [];
-      const mountingOpt = order.mountingOptionId
-        ? await db.select().from(productOption).where(eq(productOption.id, order.mountingOptionId)).limit(1)
-        : [];
+      // Fetch product options for each order
+      const ordersWithDetails: WheatStrawOrderWithDetails[] = [];
 
-      ordersWithDetails.push({
-        ...order,
-        createdAt: new Date(order.createdAt),
-        paidAt: order.paidAt ? new Date(order.paidAt) : null,
-        inProductionAt: order.inProductionAt ? new Date(order.inProductionAt) : null,
-        shippedAt: order.shippedAt ? new Date(order.shippedAt) : null,
-        completedAt: order.completedAt ? new Date(order.completedAt) : null,
-        cancelledAt: order.cancelledAt ? new Date(order.cancelledAt) : null,
-        sizeOption: sizeOpt[0] ? {
-          id: sizeOpt[0].id,
-          name: sizeOpt[0].name,
-          nameZh: sizeOpt[0].nameZh,
-        } : null,
-        frameOption: frameOpt[0] ? {
-          id: frameOpt[0].id,
-          name: frameOpt[0].name,
-          nameZh: frameOpt[0].nameZh,
-        } : null,
-        mountingOption: mountingOpt[0] ? {
-          id: mountingOpt[0].id,
-          name: mountingOpt[0].name,
-          nameZh: mountingOpt[0].nameZh,
-        } : null,
-      });
+      for (const order of orders) {
+        const sizeOpt = order.sizeOptionId
+          ? await db
+              .select()
+              .from(productOption)
+              .where(eq(productOption.id, order.sizeOptionId))
+              .limit(1)
+          : [];
+        const frameOpt = order.frameOptionId
+          ? await db
+              .select()
+              .from(productOption)
+              .where(eq(productOption.id, order.frameOptionId))
+              .limit(1)
+          : [];
+        const mountingOpt = order.mountingOptionId
+          ? await db
+              .select()
+              .from(productOption)
+              .where(eq(productOption.id, order.mountingOptionId))
+              .limit(1)
+          : [];
+
+        ordersWithDetails.push({
+          ...order,
+          createdAt: new Date(order.createdAt),
+          paidAt: order.paidAt ? new Date(order.paidAt) : null,
+          inProductionAt: order.inProductionAt
+            ? new Date(order.inProductionAt)
+            : null,
+          shippedAt: order.shippedAt ? new Date(order.shippedAt) : null,
+          completedAt: order.completedAt ? new Date(order.completedAt) : null,
+          cancelledAt: order.cancelledAt ? new Date(order.cancelledAt) : null,
+          sizeOption: sizeOpt[0]
+            ? {
+                id: sizeOpt[0].id,
+                name: sizeOpt[0].name,
+                nameZh: sizeOpt[0].nameZh,
+              }
+            : null,
+          frameOption: frameOpt[0]
+            ? {
+                id: frameOpt[0].id,
+                name: frameOpt[0].name,
+                nameZh: frameOpt[0].nameZh,
+              }
+            : null,
+          mountingOption: mountingOpt[0]
+            ? {
+                id: mountingOpt[0].id,
+                name: mountingOpt[0].name,
+                nameZh: mountingOpt[0].nameZh,
+              }
+            : null,
+        });
+      }
+
+      return {
+        success: true,
+        data: ordersWithDetails,
+      };
+    } catch (error) {
+      console.error('Error fetching wheat straw orders:', error);
+      return {
+        success: false,
+        error: 'Failed to fetch orders',
+      };
     }
-
-    return {
-      success: true,
-      data: ordersWithDetails,
-    };
-  } catch (error) {
-    console.error('Error fetching wheat straw orders:', error);
-    return {
-      success: false,
-      error: 'Failed to fetch orders',
-    };
   }
-});
+);
 
 const orderIdSchema = z.object({
   orderId: z.string(),
@@ -156,38 +178,58 @@ export const getWheatStrawOrderDetail = userActionClient
 
       // Fetch product options
       const sizeOpt = order.sizeOptionId
-        ? await db.select().from(productOption).where(eq(productOption.id, order.sizeOptionId)).limit(1)
+        ? await db
+            .select()
+            .from(productOption)
+            .where(eq(productOption.id, order.sizeOptionId))
+            .limit(1)
         : [];
       const frameOpt = order.frameOptionId
-        ? await db.select().from(productOption).where(eq(productOption.id, order.frameOptionId)).limit(1)
+        ? await db
+            .select()
+            .from(productOption)
+            .where(eq(productOption.id, order.frameOptionId))
+            .limit(1)
         : [];
       const mountingOpt = order.mountingOptionId
-        ? await db.select().from(productOption).where(eq(productOption.id, order.mountingOptionId)).limit(1)
+        ? await db
+            .select()
+            .from(productOption)
+            .where(eq(productOption.id, order.mountingOptionId))
+            .limit(1)
         : [];
 
       const orderWithDetails: WheatStrawOrderWithDetails = {
         ...order,
         createdAt: new Date(order.createdAt),
         paidAt: order.paidAt ? new Date(order.paidAt) : null,
-        inProductionAt: order.inProductionAt ? new Date(order.inProductionAt) : null,
+        inProductionAt: order.inProductionAt
+          ? new Date(order.inProductionAt)
+          : null,
         shippedAt: order.shippedAt ? new Date(order.shippedAt) : null,
         completedAt: order.completedAt ? new Date(order.completedAt) : null,
         cancelledAt: order.cancelledAt ? new Date(order.cancelledAt) : null,
-        sizeOption: sizeOpt[0] ? {
-          id: sizeOpt[0].id,
-          name: sizeOpt[0].name,
-          nameZh: sizeOpt[0].nameZh,
-        } : null,
-        frameOption: frameOpt[0] ? {
-          id: frameOpt[0].id,
-          name: frameOpt[0].name,
-          nameZh: frameOpt[0].nameZh,
-        } : null,
-        mountingOption: mountingOpt[0] ? {
-          id: mountingOpt[0].id,
-          name: mountingOpt[0].name,
-          nameZh: mountingOpt[0].nameZh,
-        } : null,
+        sizeOption: sizeOpt[0]
+          ? {
+              id: sizeOpt[0].id,
+              name: sizeOpt[0].name,
+              nameZh: sizeOpt[0].nameZh,
+            }
+          : null,
+        frameOption: frameOpt[0]
+          ? {
+              id: frameOpt[0].id,
+              name: frameOpt[0].name,
+              nameZh: frameOpt[0].nameZh,
+            }
+          : null,
+        mountingOption: mountingOpt[0]
+          ? {
+              id: mountingOpt[0].id,
+              name: mountingOpt[0].name,
+              nameZh: mountingOpt[0].nameZh,
+            }
+          : null,
       };
 
       return {
@@ -217,7 +259,7 @@ export const getAllWheatStrawOrders = adminActionClient
 
     try {
       const db = await getDb();
-      
+
       let query = db
         .select({
           order: wheatStrawOrder,
@@ -236,13 +278,25 @@ export const getAllWheatStrawOrders = adminActionClient
       const ordersWithDetails = await Promise.all(
         results.map(async ({ order, userName, userEmail }) => {
           const sizeOpt = order.sizeOptionId
-            ? await db.select().from(productOption).where(eq(productOption.id, order.sizeOptionId)).limit(1)
+            ? await db
+                .select()
+                .from(productOption)
+                .where(eq(productOption.id, order.sizeOptionId))
+                .limit(1)
             : [];
           const frameOpt = order.frameOptionId
-            ? await db.select().from(productOption).where(eq(productOption.id, order.frameOptionId)).limit(1)
+            ? await db
+                .select()
+                .from(productOption)
+                .where(eq(productOption.id, order.frameOptionId))
+                .limit(1)
             : [];
           const mountingOpt = order.mountingOptionId
-            ? await db.select().from(productOption).where(eq(productOption.id, order.mountingOptionId)).limit(1)
+            ? await db
+                .select()
+                .from(productOption)
+                .where(eq(productOption.id, order.mountingOptionId))
+                .limit(1)
             : [];
 
           return {
@@ -251,25 +305,33 @@ export const getAllWheatStrawOrders = adminActionClient
             userEmail,
             createdAt: new Date(order.createdAt),
             paidAt: order.paidAt ? new Date(order.paidAt) : null,
-            inProductionAt: order.inProductionAt ? new Date(order.inProductionAt) : null,
+            inProductionAt: order.inProductionAt
+              ? new Date(order.inProductionAt)
+              : null,
             shippedAt: order.shippedAt ? new Date(order.shippedAt) : null,
             completedAt: order.completedAt ? new Date(order.completedAt) : null,
             cancelledAt: order.cancelledAt ? new Date(order.cancelledAt) : null,
-            sizeOption: sizeOpt[0] ? {
-              id: sizeOpt[0].id,
-              name: sizeOpt[0].name,
-              nameZh: sizeOpt[0].nameZh,
-            } : null,
-            frameOption: frameOpt[0] ? {
-              id: frameOpt[0].id,
-              name: frameOpt[0].name,
-              nameZh: frameOpt[0].nameZh,
-            } : null,
-            mountingOption: mountingOpt[0] ? {
-              id: mountingOpt[0].id,
-              name: mountingOpt[0].name,
-              nameZh: mountingOpt[0].nameZh,
-            } : null,
+            sizeOption: sizeOpt[0]
+              ? {
+                  id: sizeOpt[0].id,
+                  name: sizeOpt[0].name,
+                  nameZh: sizeOpt[0].nameZh,
+                }
+              : null,
+            frameOption: frameOpt[0]
+              ? {
+                  id: frameOpt[0].id,
+                  name: frameOpt[0].name,
+                  nameZh: frameOpt[0].nameZh,
+                }
+              : null,
+            mountingOption: mountingOpt[0]
+              ? {
+                  id: mountingOpt[0].id,
+                  name: mountingOpt[0].name,
+                  nameZh: mountingOpt[0].nameZh,
+                }
+              : null,
           };
         })
       );
@@ -286,4 +348,3 @@ export const getAllWheatStrawOrders = adminActionClient
       };
     }
   });
-

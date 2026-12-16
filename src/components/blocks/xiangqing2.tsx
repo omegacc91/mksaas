@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 
 export default function Xiangqing2() {
   const t = useTranslations('HomePage.zodiacGallery');
@@ -10,11 +10,11 @@ export default function Xiangqing2() {
     <section className="px-4 py-16 bg-white">
       <div className="mx-auto max-w-4xl space-y-12">
         <div className="text-center">
-          <h1 className="text-3xl font-bold">
-            {t('zodiac.Straw Misty Blue')}
-          </h1>
+          <h1 className="text-3xl font-bold">{t('zodiac.Straw Misty Blue')}</h1>
           <p className="text-xl text-foreground/70">麦秆烟蓝・蝶影</p>
-          <p className="text-2xl font-bold text-red-600 mt-2">{t('currencySymbol')}299</p>
+          <p className="text-2xl font-bold text-red-600 mt-2">
+            {t('currencySymbol')}299
+          </p>
         </div>
 
         <div className="flex justify-center">
@@ -26,8 +26,6 @@ export default function Xiangqing2() {
             className="object-contain"
           />
         </div>
-
-        
       </div>
     </section>
   );

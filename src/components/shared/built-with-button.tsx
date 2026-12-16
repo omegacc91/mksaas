@@ -17,7 +17,6 @@ export default function BuiltWithButton() {
       <span>
         <MkSaaSLogo className="size-5 rounded-full" />
       </span>
-    
     </Link>
   );
 }

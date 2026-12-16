@@ -76,7 +76,9 @@ export function SectionCards() {
           <div className="line-clamp-1 flex gap-2 font-medium">
             {t('activeAccounts.trending')} <IconTrendingUp className="size-4" />
           </div>
-          <div className="text-muted-foreground">{t('activeAccounts.footer')}</div>
+          <div className="text-muted-foreground">
+            {t('activeAccounts.footer')}
+          </div>
         </CardFooter>
       </Card>
       <Card className="@container/card">

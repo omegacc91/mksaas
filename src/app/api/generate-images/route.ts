@@ -61,7 +61,7 @@ const withTimeout = <T>(
 
 export async function POST(req: NextRequest) {
   const requestId = Math.random().toString(36).substring(7);
-  const { prompt, provider, modelId } =
+  const { prompt, provider, modelId, quality } =
     (await req.json()) as GenerateImageRequest;
 
   try {
@@ -82,8 +82,11 @@ export async function POST(req: NextRequest) {
       ...(provider !== 'openai' && {
         seed: Math.floor(Math.random() * 1000000),
       }),
-      // Vertex AI only accepts a specified seed if watermark is disabled.
-      providerOptions: { vertex: { addWatermark: false } },
+      providerOptions: {
+        ...(provider === 'openai' && quality ? { openai: { quality } } : {}),
+        // Vertex AI only accepts a specified seed if watermark is disabled.
+        vertex: { addWatermark: false },
+      },
     }).then(({ image, warnings }) => {
       if (warnings?.length > 0) {
         console.warn(

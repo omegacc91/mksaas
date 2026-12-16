@@ -787,7 +787,11 @@ export class StripeProvider implements PaymentProvider {
 
         if (isPhysicalProduct) {
           // Process physical product purchase (e.g., wheat straw painting)
-          await this.processPhysicalProductPurchase(invoice, paymentRecord, metadata);
+          await this.processPhysicalProductPurchase(
+            invoice,
+            paymentRecord,
+            metadata
+          );
         } else if (isCreditPurchase) {
           // Process credit purchase
           await this.processCreditPurchase(invoice, paymentRecord, metadata);
@@ -867,7 +871,7 @@ export class StripeProvider implements PaymentProvider {
 
     try {
       const db = await getDb();
-      
+
       // Update wheat straw order status to 'paid'
       await db
         .update(wheatStrawOrder)
@@ -883,7 +887,6 @@ export class StripeProvider implements PaymentProvider {
 
       // TODO: Send order confirmation email
       // This will be implemented in the email templates step
-
     } catch (error) {
       console.error('Error processing physical product purchase:', error);
       throw error;
@@ -1176,8 +1179,8 @@ export class StripeProvider implements PaymentProvider {
     const scene = isPhysicalProduct
       ? PaymentScenes.PHYSICAL_PRODUCT
       : isCreditPurchase
-      ? PaymentScenes.CREDIT
-      : PaymentScenes.LIFETIME;
+        ? PaymentScenes.CREDIT
+        : PaymentScenes.LIFETIME;
 
     // Create one-time payment record with proper status and paid=false
     const db = await getDb();

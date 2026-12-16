@@ -4,7 +4,13 @@ import { getAllWheatStrawOrders } from '@/actions/get-wheat-straw-orders';
 import { updateOrderStatus } from '@/actions/update-wheat-straw-order';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -55,7 +61,7 @@ const getStatusColor = (status: string) => {
 export default function AdminOrdersPage() {
   const params = useParams();
   const locale = (params.locale as string) || 'en';
-  
+
   const [orders, setOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -106,7 +112,9 @@ export default function AdminOrdersPage() {
               {locale === 'zh' ? '订单管理' : 'Order Management'}
             </h1>
             <p className="text-muted-foreground">
-              {locale === 'zh' ? '管理所有麦秆画订单' : 'Manage all wheat straw painting orders'}
+              {locale === 'zh'
+                ? '管理所有麦秆画订单'
+                : 'Manage all wheat straw painting orders'}
             </p>
           </div>
 
@@ -130,8 +138,8 @@ export default function AdminOrdersPage() {
               {locale === 'zh' ? '订单列表' : 'Orders List'}
             </CardTitle>
             <CardDescription>
-              {locale === 'zh' 
-                ? `共 ${orders.length} 个订单` 
+              {locale === 'zh'
+                ? `共 ${orders.length} 个订单`
                 : `${orders.length} orders total`}
             </CardDescription>
           </CardHeader>
@@ -151,29 +159,49 @@ export default function AdminOrdersPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>{locale === 'zh' ? '订单号' : 'Order #'}</TableHead>
-                      <TableHead>{locale === 'zh' ? '客户' : 'Customer'}</TableHead>
-                      <TableHead>{locale === 'zh' ? '金额' : 'Amount'}</TableHead>
-                      <TableHead>{locale === 'zh' ? '状态' : 'Status'}</TableHead>
-                      <TableHead>{locale === 'zh' ? '创建时间' : 'Created'}</TableHead>
-                      <TableHead>{locale === 'zh' ? '操作' : 'Actions'}</TableHead>
+                      <TableHead>
+                        {locale === 'zh' ? '订单号' : 'Order #'}
+                      </TableHead>
+                      <TableHead>
+                        {locale === 'zh' ? '客户' : 'Customer'}
+                      </TableHead>
+                      <TableHead>
+                        {locale === 'zh' ? '金额' : 'Amount'}
+                      </TableHead>
+                      <TableHead>
+                        {locale === 'zh' ? '状态' : 'Status'}
+                      </TableHead>
+                      <TableHead>
+                        {locale === 'zh' ? '创建时间' : 'Created'}
+                      </TableHead>
+                      <TableHead>
+                        {locale === 'zh' ? '操作' : 'Actions'}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {orders.map((order) => (
                       <TableRow key={order.id}>
-                        <TableCell className="font-medium">{order.orderNumber}</TableCell>
+                        <TableCell className="font-medium">
+                          {order.orderNumber}
+                        </TableCell>
                         <TableCell>
                           <div>
                             <p className="font-medium">{order.userName}</p>
-                            <p className="text-xs text-muted-foreground">{order.userEmail}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {order.userEmail}
+                            </p>
                           </div>
                         </TableCell>
-                        <TableCell>${(order.totalPrice / 100).toFixed(2)}</TableCell>
+                        <TableCell>
+                          ${(order.totalPrice / 100).toFixed(2)}
+                        </TableCell>
                         <TableCell>
                           <Select
                             value={order.status}
-                            onValueChange={(value) => handleStatusChange(order.id, value)}
+                            onValueChange={(value) =>
+                              handleStatusChange(order.id, value)
+                            }
                           >
                             <SelectTrigger className="w-[150px]">
                               <Badge className={getStatusColor(order.status)}>
@@ -221,4 +249,3 @@ export default function AdminOrdersPage() {
     </div>
   );
 }
-

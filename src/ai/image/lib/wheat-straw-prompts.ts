@@ -1,6 +1,6 @@
 /**
  * Wheat Straw Painting (麦秆画) Prompt Engineering
- * 
+ *
  * This module provides utilities for generating prompts that guide AI models
  * to create images in the traditional Chinese wheat straw painting art style.
  */
@@ -34,7 +34,7 @@ function isChinese(text: string): boolean {
 
 /**
  * Enhances user prompt with wheat straw painting style descriptors
- * 
+ *
  * @param userPrompt - The user's original prompt
  * @param options - Configuration options
  * @returns Enhanced prompt optimized for wheat straw painting generation
@@ -46,10 +46,8 @@ export function enhanceWheatStrawPrompt(
     intensityLevel?: 'subtle' | 'moderate' | 'strong';
   } = {}
 ): string {
-  const {
-    includeQualityModifiers = true,
-    intensityLevel = 'moderate',
-  } = options;
+  const { includeQualityModifiers = true, intensityLevel = 'moderate' } =
+    options;
 
   const chinese = isChinese(userPrompt);
   const styleDescriptor = chinese ? WHEAT_STRAW_STYLE_ZH : WHEAT_STRAW_STYLE_EN;
@@ -70,13 +68,13 @@ export function enhanceWheatStrawPrompt(
 
   // Build the enhanced prompt
   const parts: string[] = [];
-  
+
   // Add user's subject
   parts.push(userPrompt.trim());
-  
+
   // Add style descriptor
   parts.push(stylePrefix + styleDescriptor);
-  
+
   // Add quality modifiers if requested
   if (includeQualityModifiers) {
     parts.push(QUALITY_MODIFIERS);
@@ -185,4 +183,3 @@ export const EXAMPLE_PROMPTS = [
     zh: '黑金装饰风马面',
   },
 ];
-

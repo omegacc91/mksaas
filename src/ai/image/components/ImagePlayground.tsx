@@ -5,6 +5,7 @@ import { useImageGeneration } from '../hooks/use-image-generation';
 import {
   MODEL_CONFIGS,
   type ModelMode,
+  OPENAI_QUALITY_BY_MODE,
   PROVIDERS,
   PROVIDER_ORDER,
   type ProviderKey,
@@ -69,7 +70,12 @@ export function ImagePlayground({
   const handlePromptSubmit = (newPrompt: string) => {
     const activeProviders = PROVIDER_ORDER.filter((p) => enabledProviders[p]);
     if (activeProviders.length > 0) {
-      startGeneration(newPrompt, activeProviders, providerToModel);
+      startGeneration(
+        newPrompt,
+        activeProviders,
+        providerToModel,
+        OPENAI_QUALITY_BY_MODE[mode]
+      );
     }
     setShowProviders(false);
   };

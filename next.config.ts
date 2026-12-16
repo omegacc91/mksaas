@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
 
   /* config options here */
   devIndicators: false,
-  
+
   // Fix TLS issues with Google Fonts
   experimental: {
     turbopackUseSystemTlsCerts: true,
@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
         resourceRegExp: /^pg-native$|^cloudflare:sockets$/,
       })
     );
-    
+
     // Handle node: protocol for crypto and other built-in modules
     if (!isServer) {
       config.resolve.fallback = {
@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
         buffer: false,
       };
     }
-    
+
     return config;
   },
 
@@ -103,6 +103,6 @@ export default withMDX(withNextIntl(nextConfig));
 // Only initialize Cloudflare dev bindings if explicitly enabled
 if (process.env.ENABLE_CLOUDFLARE_DEV === 'true') {
   import('@opennextjs/cloudflare').then(({ initOpenNextCloudflareForDev }) => {
-initOpenNextCloudflareForDev();
+    initOpenNextCloudflareForDev();
   });
 }

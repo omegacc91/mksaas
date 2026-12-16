@@ -4,11 +4,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useLocaleRouter } from '@/i18n/navigation';
-import { ArrowRight, Image as ImageIcon, Loader2, RefreshCw } from 'lucide-react';
+import {
+  ArrowRight,
+  Image as ImageIcon,
+  Loader2,
+  RefreshCw,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useImageGeneration } from '../hooks/use-image-generation';
 import {
   MODEL_CONFIGS,
+  OPENAI_QUALITY_BY_MODE,
   type ProviderKey,
 } from '../lib/provider-config';
 import {
@@ -21,15 +27,19 @@ interface WheatStrawGeneratorProps {
   locale?: 'en' | 'zh';
 }
 
-export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps) {
+export function WheatStrawGenerator({
+  locale = 'en',
+}: WheatStrawGeneratorProps) {
   const router = useLocaleRouter();
   const [prompt, setPrompt] = useState('');
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
-  const [generationHistory, setGenerationHistory] = useState<Array<{
-    prompt: string;
-    imageUrl: string;
-    timestamp: Date;
-  }>>([]);
+  const [generationHistory, setGenerationHistory] = useState<
+    Array<{
+      prompt: string;
+      imageUrl: string;
+      timestamp: Date;
+    }>
+  >([]);
 
   const {
     images,
@@ -47,17 +57,22 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
     resetState();
 
     // Check for special prompt
-    if (prompt.trim() === 'Black-gold decorative horse fac' || prompt.trim() === '黑金装饰风马面') {
+    if (
+      prompt.trim() === 'Black-gold decorative horse fac' ||
+      prompt.trim() === '黑金装饰风马面'
+    ) {
       try {
         setIsLoading(true);
         // Simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
-        setImages([{
-          provider: 'openai',
-          modelId: 'dall-e-3',
-          image: '/images/wheate-straw/ma1.jpg',
-        }]);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
+        setImages([
+          {
+            provider: 'openai',
+            modelId: 'gpt-image-2',
+            image: '/images/wheate-straw/ma1.jpg',
+          },
+        ]);
       } catch (error) {
         console.error('Error generating special image:', error);
       } finally {
@@ -65,26 +80,33 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
       }
       return;
     }
-    
+
     // Enhance the prompt with wheat straw style
     const enhancedPrompt = enhanceWheatStrawPrompt(prompt, {
       includeQualityModifiers: true,
       intensityLevel: 'moderate',
     });
 
-    // Use OpenAI DALL-E 3 for wheat straw generation
+    // Use OpenAI gpt-image-2 for wheat straw generation
     const providers: ProviderKey[] = ['openai'];
     const providerToModel = {
       replicate: MODEL_CONFIGS.quality.replicate,
-      openai: 'dall-e-3',
+      openai: MODEL_CONFIGS.quality.openai,
       fireworks: MODEL_CONFIGS.quality.fireworks,
       fal: MODEL_CONFIGS.quality.fal,
     };
 
-    await startGeneration(enhancedPrompt, providers, providerToModel);
+    await startGeneration(
+      enhancedPrompt,
+      providers,
+      providerToModel,
+      OPENAI_QUALITY_BY_MODE.quality
+    );
   };
 
-  const handleExamplePromptClick = (examplePrompt: typeof EXAMPLE_PROMPTS[0]) => {
+  const handleExamplePromptClick = (
+    examplePrompt: (typeof EXAMPLE_PROMPTS)[0]
+  ) => {
     setPrompt(locale === 'zh' ? examplePrompt.zh : examplePrompt.en);
   };
 
@@ -96,20 +118,23 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
   const handleSelectImage = (imageUrl: string) => {
     setSelectedImageUrl(imageUrl);
     // Add to history
-    setGenerationHistory(prev => [{
-      prompt,
-      imageUrl,
-      timestamp: new Date(),
-    }, ...prev.slice(0, 9)]); // Keep last 10
+    setGenerationHistory((prev) => [
+      {
+        prompt,
+        imageUrl,
+        timestamp: new Date(),
+      },
+      ...prev.slice(0, 9),
+    ]); // Keep last 10
   };
 
   const handleProceedToCustomization = () => {
     if (!selectedImageUrl) return;
-    
+
     // Store the selected image and prompt in session storage
     sessionStorage.setItem('wheatStrawImage', selectedImageUrl);
     sessionStorage.setItem('wheatStrawPrompt', prompt);
-    
+
     // Navigate to customization page
     router.push('/wheat-straw/customize');
   };
@@ -122,8 +147,8 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
           {locale === 'zh' ? '麦秆画创作' : 'Wheat straw painting'}
         </h1>
         <p className="text-muted-foreground">
-          {locale === 'zh' 
-            ? '使用AI创作传统中国麦秆画艺术作品' 
+          {locale === 'zh'
+            ? '使用AI创作传统中国麦秆画艺术作品'
             : 'Create traditional Chinese wheat straw painting art with AI'}
         </p>
       </div>
@@ -135,9 +160,11 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
             <Textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder={locale === 'zh' 
-                ? '描述您想要创作的麦秆画，例如：威严的中国龙在云中飞翔' 
-                : 'Describe the wheat straw painting you want to create, e.g., A majestic Chinese dragon flying through clouds'}
+              placeholder={
+                locale === 'zh'
+                  ? '描述您想要创作的麦秆画，例如：威严的中国龙在云中飞翔'
+                  : 'Describe the wheat straw painting you want to create, e.g., A majestic Chinese dragon flying through clouds'
+              }
               rows={4}
               className="resize-none"
             />
@@ -176,8 +203,8 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
           </div>
 
           <div className="flex gap-2">
-            <Button 
-              onClick={handlePromptSubmit} 
+            <Button
+              onClick={handlePromptSubmit}
               disabled={isLoading || !prompt.trim()}
               className="flex-1"
             >
@@ -189,15 +216,14 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
               ) : (
                 <>
                   <ImageIcon className="w-4 h-4 mr-2" />
-                  {locale === 'zh' ? '生成麦秆画' : 'Generate Wheat Straw Painting'}
+                  {locale === 'zh'
+                    ? '生成麦秆画'
+                    : 'Generate Wheat Straw Painting'}
                 </>
               )}
             </Button>
             {images.length > 0 && (
-              <Button 
-                variant="outline"
-                onClick={handleRegenerateWithChanges}
-              >
+              <Button variant="outline" onClick={handleRegenerateWithChanges}>
                 <RefreshCw className="w-4 h-4" />
               </Button>
             )}
@@ -216,10 +242,10 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
               {images.map((result, index) => (
                 <div key={result.provider} className="space-y-2">
                   {result.image ? (
-                    <div 
+                    <div
                       className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
-                        selectedImageUrl === result.image 
-                          ? 'border-primary ring-2 ring-primary' 
+                        selectedImageUrl === result.image
+                          ? 'border-primary ring-2 ring-primary'
                           : 'border-transparent hover:border-muted'
                       }`}
                       onClick={() => handleSelectImage(result.image!)}
@@ -250,7 +276,9 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
             {errors.length > 0 && (
               <div className="mt-4 p-3 bg-destructive/10 rounded-lg">
                 <p className="text-sm text-destructive font-medium">
-                  {locale === 'zh' ? '生成过程中出现错误：' : 'Errors during generation:'}
+                  {locale === 'zh'
+                    ? '生成过程中出现错误：'
+                    : 'Errors during generation:'}
                 </p>
                 <ul className="text-xs text-destructive mt-1">
                   {errors.map((error, index) => (
@@ -263,7 +291,7 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
             {/* Proceed Button */}
             {selectedImageUrl && (
               <div className="mt-6 flex justify-center">
-                <Button 
+                <Button
                   size="lg"
                   onClick={handleProceedToCustomization}
                   className="min-w-[200px]"
@@ -286,7 +314,7 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               {generationHistory.map((item, index) => (
-                <div 
+                <div
                   key={index}
                   className="cursor-pointer rounded-lg overflow-hidden border hover:border-primary transition-colors"
                   onClick={() => {
@@ -308,4 +336,3 @@ export function WheatStrawGenerator({ locale = 'en' }: WheatStrawGeneratorProps)
     </div>
   );
 }
-

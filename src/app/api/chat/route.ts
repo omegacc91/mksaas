@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
   // Use the specified model or default to gpt-4o
   const modelName = model || 'gpt-4o';
-  
+
   const result = streamText({
     model: webSearch ? 'perplexity/sonar' : openai.chat(modelName),
     messages: convertToModelMessages(messages),

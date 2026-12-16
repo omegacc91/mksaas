@@ -3,7 +3,7 @@ import { routing } from '@/i18n/routing';
 import EmailButton from '@/mail/components/email-button';
 import EmailLayout from '@/mail/components/email-layout';
 import type { BaseEmailProps } from '@/mail/types';
-import { Text, Section, Img } from '@react-email/components';
+import { Img, Section, Text } from '@react-email/components';
 import { createTranslator } from 'use-intl/core';
 
 interface WheatStrawOrderConfirmationProps extends BaseEmailProps {
@@ -34,10 +34,8 @@ export default function WheatStrawOrderConfirmation({
   return (
     <EmailLayout locale={locale} messages={messages}>
       <Text style={heading}>{t('title', { name: customerName })}</Text>
-      <Text style={paragraph}>
-        {t('body', { orderNumber })}
-      </Text>
-      
+      <Text style={paragraph}>{t('body', { orderNumber })}</Text>
+
       <Section style={imageSection}>
         <Img
           src={imageUrl}
@@ -54,15 +52,11 @@ export default function WheatStrawOrderConfirmation({
         </Text>
       </Section>
 
-      <Text style={paragraph}>
-        {t('productionNotice')}
-      </Text>
+      <Text style={paragraph}>{t('productionNotice')}</Text>
 
       <EmailButton href={orderUrl}>{t('viewOrder')}</EmailButton>
-      
-      <Text style={footer}>
-        {t('thankYou')}
-      </Text>
+
+      <Text style={footer}>{t('thankYou')}</Text>
     </EmailLayout>
   );
 }
@@ -120,4 +114,3 @@ const footer = {
   color: '#666',
   marginTop: '30px',
 };
-

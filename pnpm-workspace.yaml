@@ -1,0 +1,7 @@
+allowBuilds:
+  '@biomejs/biome': true
+  '@swc/core': true
+  core-js: true
+  esbuild: true
+  sharp: true
+  workerd: true

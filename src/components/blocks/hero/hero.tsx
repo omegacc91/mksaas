@@ -4,9 +4,9 @@ import { TextEffect } from '@/components/tailark/motion/text-effect';
 import { Button } from '@/components/ui/button';
 import { LocaleLink } from '@/i18n/navigation';
 import { ArrowRight } from 'lucide-react';
+import type { Variants } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import type { Variants } from 'motion/react';
 
 const transitionVariants = {
   item: {

@@ -1,12 +1,18 @@
 import { getWheatStrawOrderDetail } from '@/actions/get-wheat-straw-orders';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft, MapPin, Package, Truck } from 'lucide-react';
-import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
 import type { Locale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 const getStatusColor = (status: string) => {
@@ -33,9 +39,9 @@ export default async function OrderDetailPage({
 }) {
   const { locale, orderId } = await params;
   const t = await getTranslations({ locale, namespace: 'Orders' });
-  
+
   const result = await getWheatStrawOrderDetail({ orderId });
-  
+
   if (!result?.data?.success || !result.data.data) {
     notFound();
   }
@@ -56,12 +62,16 @@ export default async function OrderDetailPage({
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">{t('orderNumber')}: {order.orderNumber}</h1>
+            <h1 className="text-3xl font-bold">
+              {t('orderNumber')}: {order.orderNumber}
+            </h1>
             <p className="text-muted-foreground">
               {t('placed')} {new Date(order.createdAt).toLocaleString(locale)}
             </p>
           </div>
-          <Badge className={`${getStatusColor(order.status)} text-sm px-3 py-1`}>
+          <Badge
+            className={`${getStatusColor(order.status)} text-sm px-3 py-1`}
+          >
             {t(`status.${order.status}` as any)}
           </Badge>
         </div>
@@ -86,7 +96,7 @@ export default async function OrderDetailPage({
                   </div>
                 </div>
               )}
-              
+
               {order.paidAt && (
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white">
@@ -100,7 +110,7 @@ export default async function OrderDetailPage({
                   </div>
                 </div>
               )}
-              
+
               {order.inProductionAt && (
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center text-white">
@@ -114,7 +124,7 @@ export default async function OrderDetailPage({
                   </div>
                 </div>
               )}
-              
+
               {order.shippedAt && (
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white">
@@ -132,13 +142,16 @@ export default async function OrderDetailPage({
                     )}
                     {order.trackingNumber && (
                       <p className="text-sm">
-                        {t('tracking')}: <span className="font-mono">{order.trackingNumber}</span>
+                        {t('tracking')}:{' '}
+                        <span className="font-mono">
+                          {order.trackingNumber}
+                        </span>
                       </p>
                     )}
                   </div>
                 </div>
               )}
-              
+
               {order.completedAt && (
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white">
@@ -152,7 +165,7 @@ export default async function OrderDetailPage({
                   </div>
                 </div>
               )}
-              
+
               {order.cancelledAt && (
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center text-white">
@@ -183,22 +196,24 @@ export default async function OrderDetailPage({
                 className="w-full h-full object-cover"
               />
             </div>
-            
+
             {order.prompt && (
               <div>
                 <h4 className="font-medium mb-1">{t('design')}</h4>
                 <p className="text-sm text-muted-foreground">{order.prompt}</p>
               </div>
             )}
-            
+
             <Separator />
-            
+
             <div className="grid grid-cols-2 gap-4">
               {order.sizeOption && (
                 <div>
                   <p className="text-sm text-muted-foreground">{t('size')}</p>
                   <p className="font-medium">
-                    {locale === 'zh' ? order.sizeOption.nameZh : order.sizeOption.name}
+                    {locale === 'zh'
+                      ? order.sizeOption.nameZh
+                      : order.sizeOption.name}
                   </p>
                 </div>
               )}
@@ -206,26 +221,34 @@ export default async function OrderDetailPage({
                 <div>
                   <p className="text-sm text-muted-foreground">{t('frame')}</p>
                   <p className="font-medium">
-                    {locale === 'zh' ? order.frameOption.nameZh : order.frameOption.name}
+                    {locale === 'zh'
+                      ? order.frameOption.nameZh
+                      : order.frameOption.name}
                   </p>
                 </div>
               )}
               {order.mountingOption && (
                 <div>
-                  <p className="text-sm text-muted-foreground">{t('mounting')}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('mounting')}
+                  </p>
                   <p className="font-medium">
-                    {locale === 'zh' ? order.mountingOption.nameZh : order.mountingOption.name}
+                    {locale === 'zh'
+                      ? order.mountingOption.nameZh
+                      : order.mountingOption.name}
                   </p>
                 </div>
               )}
             </div>
-            
+
             {order.customerNote && (
               <>
                 <Separator />
                 <div>
                   <h4 className="font-medium mb-1">{t('yourNote')}</h4>
-                  <p className="text-sm text-muted-foreground">{order.customerNote}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {order.customerNote}
+                  </p>
                 </div>
               </>
             )}
@@ -248,9 +271,12 @@ export default async function OrderDetailPage({
                 {order.shippingAddress}
               </p>
               <p className="text-sm text-muted-foreground">
-                {order.shippingCity}, {order.shippingProvince} {order.shippingPostalCode}
+                {order.shippingCity}, {order.shippingProvince}{' '}
+                {order.shippingPostalCode}
               </p>
-              <p className="text-sm text-muted-foreground">{order.shippingCountry}</p>
+              <p className="text-sm text-muted-foreground">
+                {order.shippingCountry}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -268,7 +294,9 @@ export default async function OrderDetailPage({
             <Separator />
             <div className="flex justify-between font-bold">
               <span>{t('total')}</span>
-              <span>${(order.totalPrice / 100).toFixed(2)} {order.currency}</span>
+              <span>
+                ${(order.totalPrice / 100).toFixed(2)} {order.currency}
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -276,4 +304,3 @@ export default async function OrderDetailPage({
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import { AnimatedGroup } from '@/components/tailark/motion/animated-group';
 import { TextEffect } from '@/components/tailark/motion/text-effect';
 import { Button } from '@/components/ui/button';
@@ -6,7 +6,7 @@ import { LocaleLink } from '@/i18n/navigation';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { Variants } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const transitionVariants = {
   item: {
@@ -31,12 +31,12 @@ const transitionVariants = {
 export default function WheatStrawHero() {
   const t = useTranslations('HomePage.wheatStrawHero');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  
+
   // 定义轮播图片
   const images = [
     '/images/yingxiongqu1/qingming.jpg',
     '/images/yingxiongqu1/shouye1.jpg',
-    '/images/yingxiongqu1/shouye2.jpg'
+    '/images/yingxiongqu1/shouye2.jpg',
   ];
 
   // 自动轮播逻辑
@@ -156,7 +156,6 @@ export default function WheatStrawHero() {
             className="mt-16 grid gap-8 sm:grid-cols-3"
           >
             <div className="group relative rounded-xl bg-gradient-to-br from-[#3B1E13] to-[#C89557] p-8 shadow-xl transition-all duration-400 hover:shadow-2xl hover:-translate-y-3">
-
               <div className="mb-4 text-4xl transition-transform duration-400 group-hover:scale-120 text-white">
                 🎨
               </div>
@@ -169,7 +168,6 @@ export default function WheatStrawHero() {
             </div>
 
             <div className="group relative rounded-xl bg-gradient-to-br from-[#3B1E13] to-[#C89550] p-8 shadow-xl transition-all duration-400 hover:shadow-2xl hover:-translate-y-3">
-
               <div className="mb-4 text-4xl transition-transform duration-400 group-hover:scale-120 text-white">
                 🚀
               </div>
@@ -182,7 +180,6 @@ export default function WheatStrawHero() {
             </div>
 
             <div className="group relative rounded-xl bg-gradient-to-br from-[#3B1E13] to-[#C89557] p-8 shadow-xl transition-all duration-400 hover:shadow-2xl hover:-translate-y-3">
-
               <div className="mb-4 text-4xl transition-transform duration-400 group-hover:scale-120 text-white">
                 📦
               </div>

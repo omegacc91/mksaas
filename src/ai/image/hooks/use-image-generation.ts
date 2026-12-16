@@ -6,6 +6,7 @@ import type {
   ProviderTiming,
 } from '../lib/image-types';
 import {
+  type ImageQuality,
   type ProviderKey,
   initializeProviderRecord,
 } from '../lib/provider-config';
@@ -19,7 +20,8 @@ interface UseImageGenerationReturn {
   startGeneration: (
     prompt: string,
     providers: ProviderKey[],
-    providerToModel: Record<ProviderKey, string>
+    providerToModel: Record<ProviderKey, string>,
+    quality?: ImageQuality
   ) => Promise<void>;
   resetState: () => void;
   activePrompt: string;
@@ -48,7 +50,8 @@ export function useImageGeneration(): UseImageGenerationReturn {
   const startGeneration = async (
     prompt: string,
     providers: ProviderKey[],
-    providerToModel: Record<ProviderKey, string>
+    providerToModel: Record<ProviderKey, string>,
+    quality?: ImageQuality
   ) => {
     setActivePrompt(prompt);
     try {
@@ -85,6 +88,7 @@ export function useImageGeneration(): UseImageGenerationReturn {
             prompt,
             provider,
             modelId,
+            ...(quality ? { quality } : {}),
           };
 
           const response = await fetch('/api/generate-images', {
