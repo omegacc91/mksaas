@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, text, timestamp, index, numeric } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, text, timestamp, index, uniqueIndex, numeric } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
@@ -13,10 +13,13 @@ export const user = pgTable("user", {
 	banReason: text('ban_reason'),
 	banExpires: timestamp('ban_expires'),
 	customerId: text('customer_id'),
+	phoneNumber: text('phone_number'),
+	phoneNumberVerified: boolean('phone_number_verified').notNull().default(false),
 }, (table) => ({
 	userIdIdx: index("user_id_idx").on(table.id),
 	userCustomerIdIdx: index("user_customer_id_idx").on(table.customerId),
 	userRoleIdx: index("user_role_idx").on(table.role),
+	userPhoneNumberIdx: uniqueIndex("user_phone_number_unique_idx").on(table.phoneNumber),
 }));
 
 export const session = pgTable("session", {
@@ -197,4 +200,23 @@ export const wheatStrawOrder = pgTable("wheat_straw_order", {
 	wheatStrawOrderNumberIdx: index("wheat_straw_order_number_idx").on(table.orderNumber),
 	wheatStrawOrderPaymentIdIdx: index("wheat_straw_order_payment_id_idx").on(table.paymentId),
 	wheatStrawOrderCreatedAtIdx: index("wheat_straw_order_created_at_idx").on(table.createdAt),
+}));
+
+export const smsCode = pgTable("sms_code", {
+	id: text("id").primaryKey(),
+	phoneNumber: text("phone_number").notNull(),
+	// The verification code is never stored in plain text, only its hash.
+	codeHash: text("code_hash").notNull(),
+	purpose: text("purpose").notNull().default('register'), // 'register', 'reset_password'
+	expiresAt: timestamp("expires_at").notNull(),
+	attempts: integer("attempts").notNull().default(0),
+	maxAttempts: integer("max_attempts").notNull().default(3),
+	usedAt: timestamp("used_at"),
+	ipAddress: text("ip_address"),
+	userAgent: text("user_agent"),
+	createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+	smsCodePhoneNumberIdx: index("sms_code_phone_number_idx").on(table.phoneNumber),
+	smsCodeLookupIdx: index("sms_code_lookup_idx").on(table.phoneNumber, table.purpose, table.createdAt),
+	smsCodeExpiresAtIdx: index("sms_code_expires_at_idx").on(table.expiresAt),
 }));

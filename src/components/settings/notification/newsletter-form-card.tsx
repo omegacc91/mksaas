@@ -43,11 +43,6 @@ interface NewsletterFormCardProps {
  * Allows users to toggle their newsletter subscription status
  */
 export function NewsletterFormCard({ className }: NewsletterFormCardProps) {
-  // show nothing if newsletter is disabled
-  if (!websiteConfig.newsletter.enable) {
-    return null;
-  }
-
   const t = useTranslations('Dashboard.settings.notification');
   const { data: session } = authClient.useSession();
   const currentUser = session?.user;
@@ -57,7 +52,10 @@ export function NewsletterFormCard({ className }: NewsletterFormCardProps) {
     data: newsletterStatus,
     isLoading: isStatusLoading,
     error: statusError,
-  } = useNewsletterStatus(currentUser?.email);
+  } = useNewsletterStatus(
+    // Do not query the provider at all when the feature is switched off
+    websiteConfig.newsletter.enable ? currentUser?.email : undefined
+  );
 
   const subscribeMutation = useSubscribeNewsletter();
   const unsubscribeMutation = useUnsubscribeNewsletter();
@@ -82,8 +80,10 @@ export function NewsletterFormCard({ className }: NewsletterFormCardProps) {
     }
   }, [newsletterStatus, form]);
 
-  // Check if user exists after all hooks are initialized
-  if (!currentUser) {
+  // Both guards sit below every hook: hooks have to run on every render, so
+  // an early return above them would change the hook order with the flag.
+  // show nothing if the newsletter is disabled or nobody is signed in
+  if (!websiteConfig.newsletter.enable || !currentUser) {
     return null;
   }
 

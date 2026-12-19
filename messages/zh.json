@@ -210,6 +210,21 @@
       "emailValidation": "请输入有效的邮箱地址"
     }
   },
+  "UnsubscribePage": {
+    "title": "取消订阅",
+    "subtitle": "很遗憾看到您离开",
+    "description": "点击下方按钮，即可停止接收我们的邮件列表。",
+    "emailLabel": "邮箱",
+    "confirm": "取消订阅",
+    "unsubscribing": "取消订阅中...",
+    "success": "您已取消订阅邮件列表",
+    "fail": "取消订阅邮件列表失败",
+    "doneTitle": "已取消订阅",
+    "doneDescription": "您将不再收到我们的邮件列表，您可以随时重新订阅。",
+    "invalidTitle": "链接无效",
+    "invalidDescription": "该退订链接无效或不完整，请使用您收到的邮件列表邮件中的链接。",
+    "backHome": "返回首页"
+  },
   "AuthPage": {
     "login": {
       "title": "登录",
@@ -804,7 +819,9 @@
     },
     "subscribeNewsletter": {
       "body": "感谢您订阅我们的邮件列表，我们将为您提供最新的新闻和更新。",
-      "subject": "感谢您的订阅"
+      "subject": "感谢您的订阅",
+      "unsubscribeHint": "您收到这封邮件是因为您订阅了我们的邮件列表。",
+      "unsubscribe": "取消订阅"
     },
     "contactMessage": {
       "name": "姓名: {name}",

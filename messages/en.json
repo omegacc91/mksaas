@@ -210,6 +210,21 @@
       "emailValidation": "Please enter a valid email address"
     }
   },
+  "UnsubscribePage": {
+    "title": "Unsubscribe",
+    "subtitle": "We are sorry to see you go",
+    "description": "Confirm below to stop receiving our newsletter.",
+    "emailLabel": "Email",
+    "confirm": "Unsubscribe",
+    "unsubscribing": "Unsubscribing...",
+    "success": "You have been unsubscribed from the newsletter",
+    "fail": "Failed to unsubscribe from the newsletter",
+    "doneTitle": "Unsubscribed",
+    "doneDescription": "You will no longer receive our newsletter. You can subscribe again at any time.",
+    "invalidTitle": "This link is not valid",
+    "invalidDescription": "The unsubscribe link is invalid or incomplete. Please use the link from the newsletter email you received.",
+    "backHome": "Back to home"
+  },
   "AuthPage": {
     "login": {
       "title": "Login",
@@ -804,7 +819,9 @@
     },
     "subscribeNewsletter": {
       "body": "Thank you for subscribing to the newsletter. We will keep you updated with the latest news and updates.",
-      "subject": "Thanks for subscribing"
+      "subject": "Thanks for subscribing",
+      "unsubscribeHint": "You are receiving this email because you subscribed to our newsletter.",
+      "unsubscribe": "Unsubscribe"
     },
     "contactMessage": {
       "name": "Name: {name}",

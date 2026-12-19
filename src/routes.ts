@@ -15,6 +15,7 @@ export enum Routes {
   About = '/about',
   Contact = '/contact',
   Waitlist = '/waitlist',
+  Unsubscribe = '/unsubscribe',
   Changelog = '/changelog',
   Roadmap = '/roadmap',
   CookiePolicy = '/cookie',
@@ -98,3 +99,21 @@ export const protectedRoutes = [
  */
 export const DEFAULT_LOGIN_REDIRECT =
   websiteConfig.routes.defaultLoginRedirect ?? Routes.Dashboard;
+
+/**
+ * Public API endpoints for phone-number registration.
+ *
+ * `src/middleware.ts` excludes `/api` from its matcher, so these are already
+ * outside the page-level auth gate — listing them here is what keeps that
+ * intentional, and they must never be added to `protectedRoutes`.
+ */
+export const publicApiRoutes = [
+  '/api/phone-auth/send-code',
+  '/api/phone-auth/register',
+  // Better Auth phoneNumber plugin endpoints, wired in `src/lib/auth.ts`
+  '/api/auth/phone-number/send-otp',
+  '/api/auth/phone-number/verify',
+  '/api/auth/phone-number/request-password-reset',
+  '/api/auth/phone-number/reset-password',
+  '/api/auth/sign-in/phone-number',
+] as const;

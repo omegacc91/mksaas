@@ -28,10 +28,12 @@ export const unsubscribeNewsletterAction = userActionClient
         success: true,
       };
     } catch (error) {
+      // Keep the internal reason server-side and hand the client a stable
+      // message it can localize instead of a raw provider error.
       console.error('unsubscribe newsletter error:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Something went wrong',
+        error: 'Failed to unsubscribe from the newsletter',
       };
     }
   });
